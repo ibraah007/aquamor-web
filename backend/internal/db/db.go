@@ -89,6 +89,17 @@ func createTables() error {
 		subtotal REAL,
 		FOREIGN KEY(order_id) REFERENCES orders(id)
 	);
+
+	CREATE TABLE IF NOT EXISTS reviews (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		customer_name TEXT NOT NULL,
+		rating INTEGER NOT NULL,
+		comment TEXT NOT NULL,
+		status TEXT NOT NULL DEFAULT 'pending',
+		created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+	);
+
+	CREATE INDEX IF NOT EXISTS idx_reviews_status ON reviews(status, created_at);
 	`
 
 	if _, err := DB.Exec(schemaQuery); err != nil {

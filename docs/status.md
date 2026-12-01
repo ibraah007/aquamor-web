@@ -1,6 +1,6 @@
 # Aquamor Purified Drinking Water: Website Project Status
 
-**Updated:** 19 November 2026
+**Updated:** 1 December 2026
 **Project start:** 10 November 2026
 **Target delivery:** about 10 December 2026 (one month)
 **Repository:** the site is in `web/`; the Go API is in `backend/` (see the root `README.md`)
@@ -69,7 +69,7 @@ A mobile-first, one-page website for Aquamor, a purified drinking water business
 - [x] **About:** company story, official tagline, pumps and dispensers, with a team photo
 - [x] **FAQ:** ten tap-to-open questions, answered only with confirmed facts
 - [x] **Contact:** address, hours, WhatsApp, calls (two numbers), email, Paybill with Copy buttons, Get directions (Google Maps), Facebook (AQUAMOR NGARA) and TikTok buttons
-- [x] **Reviews:** three verified Google reviews with the 4.9/5 rating from 24 reviews and a link to the full listing (see section 37)
+- [x] **Reviews:** three verified Google reviews with the 4.9/5 rating from 24 reviews and a link to the full listing (see section 37), plus an on-site review form; new reviews stay pending until staff approve them (see section 39)
 
 ### Languages and search
 - [x] **English / Swahili switch** (SW / EN button), remembered between visits; WhatsApp messages are written in the chosen language, including product names and Delivery/Pickup
@@ -119,7 +119,7 @@ All other client details requested on 13 November 2026 were confirmed on 16 Nove
 - Shop front on Musindi Road, taken from the street
 - Graduation and corporate event photos (church-event and wedding-reception photos are now added)
 - A close-up of a glass bottle with its label
-- [x] Two or three real customer comments — three Google reviews added (see section 37)
+- [x] Two or three real customer comments — three Google reviews added (see section 37); visitors can also submit their own reviews on the site (section 39)
 - Original before/after stills for the cleaning service (the current ones are small crops from a flyer; a short cleaning video clip is now on the site)
 - A named person for the About page, only if the client wants one
 
@@ -725,3 +725,30 @@ photos; the photos should come and go by themselves.
   `payment.html`. `node --check` passes and a headless Chromium pass confirms
   that no control pills are created and the background photos advance
   automatically.
+
+## 39. Customer reviews on the site (1 December 2026)
+
+The client asked for people to be able to comment on or review the website. The
+existing Google reviews stay; visitors can now also leave a review on the site.
+
+- **Public form:** the Reviews section has "Reviews from this website" and a
+  form for a name, a 1–5 star rating and a comment. Approved website reviews
+  appear in the same card style as the Google reviews, with the reviewer's name
+  and month.
+- **Moderation:** a submitted review is saved as `pending` and is not shown to
+  visitors. Staff approve or reject it on `/admin.html`, which is now titled
+  "Orders and reviews" and shows pending, approved and rejected counts.
+- **API:** `GET /api/v1/reviews` returns approved reviews only.
+  `POST /api/v1/reviews` accepts a public submission (five per minute per IP,
+  a hidden honeypot field, and 2–60 character names and 5–600 character
+  comments). `GET /api/v1/reviews/all` and `PATCH /api/v1/reviews/{id}` require
+  `Authorization: Bearer <ADMIN_TOKEN>`.
+- **Static preview:** the GitHub Pages preview has no API, so the form is hidden
+  there and a WhatsApp fallback is shown instead. The production site uses the
+  Go server.
+- **Swahili:** every new label and every form message has a translation, and
+  dynamically rendered review cards go through the existing dictionary.
+- **Checks:** `go test ./...`, `go vet ./...` and `node --check` pass. A
+  headless Chromium pass confirmed the approved review card, the pending review
+  in the admin list, the Approve/Reject buttons, the Swahili labels and the
+  desktop/mobile layouts. Cache versions are now `?v=20261201a`.

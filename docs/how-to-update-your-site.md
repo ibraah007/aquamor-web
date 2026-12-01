@@ -169,6 +169,8 @@ Fill this in at handover and keep it with the client:
 
 To see or export orders, open `https://<domain>/admin.html` and enter the admin token. The page is not linked from the public site, and the token stays in that browser tab until you close it or press Sign out. Use **Export CSV** to download the orders that match the current search and filters. The page shows customer names, phone numbers and email addresses, so do not open it on a shared or public computer.
 
+The same page has a **Reviews** panel below the orders. New reviews arrive as **Pending** and are not visible on the public site. Read each one and press **Approve** to publish it under "Reviews from this website", or **Reject** to hide it. Approved reviews can be rejected later, and rejected reviews can be approved again. The panel shows the name, rating, comment and date exactly as submitted.
+
 ---
 
 ## 7. If something breaks

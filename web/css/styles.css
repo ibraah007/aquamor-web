@@ -215,8 +215,20 @@ details p{padding:0 18px 16px;margin:0;color:var(--muted)}
 .rev p{margin:0 0 .6em;font-size:1.02rem;line-height:1.55}
 .rev footer{padding:0;color:var(--muted);font-weight:600;font-size:.86rem}
 .revstars{display:block;color:var(--sun);letter-spacing:.16em;font-size:.92rem;margin-bottom:8px}
-#reviews .lead a{color:var(--deep);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+#reviews .lead a,#reviews .note a{color:var(--deep);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 @media(prefers-reduced-motion:reduce){.rev{transition:none}}
+.revsub{margin:32px 0 0}
+#visitorRevs{grid-template-columns:repeat(auto-fit,minmax(240px,320px));justify-content:start}
+#visitorRevs[hidden],.reviewcard[hidden],#visitorEmpty[hidden],#reviewOffline[hidden]{display:none}
+.reviewcard{max-width:640px;margin-top:22px;padding:22px;border:1.5px solid var(--line);border-radius:18px;background:var(--card)}
+.reviewcard h3{margin-bottom:.3em}
+.reviewform{margin-top:14px}
+.reviewform textarea{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:400 1rem "Figtree",sans-serif;resize:vertical;margin-bottom:12px}
+.reviewform .btn{margin-top:2px}
+.reviewform .note{margin:12px 0 0}
+#reviewStatus.error{color:#b3261e;font-weight:600}
+@media (prefers-color-scheme:dark){#reviewStatus.error{color:#ffb4ab}}
+.hpfield{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
 /* Social links: Facebook is the busiest page, so it leads. */
 .socials{margin:28px 0 8px;padding:20px;border:1.5px solid rgba(255,255,255,.3);border-radius:18px;background:rgba(4,25,38,.3)}
 .socials .eyebrow{margin-bottom:10px;color:#eaf9ff;border-color:rgba(255,255,255,.35)}

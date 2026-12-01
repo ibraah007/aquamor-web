@@ -1,6 +1,6 @@
 # Aquamor Purified Drinking Water
 
-One-page website for **Aquamor Purified Drinking Water**, Musindi Road, Ngara, Nairobi, plus a small Go/SQLite API for products and orders.
+One-page website for **Aquamor Purified Drinking Water**, Musindi Road, Ngara, Nairobi, plus a small Go/SQLite API for products, orders and customer reviews.
 
 - `web/` — the public site: plain HTML, CSS and JavaScript. No build step.
 - `backend/` — Go API and SQLite persistence.
@@ -111,6 +111,10 @@ aquamor-web/
 | GET | `/api/v1/products` | Available products and prices |
 | POST | `/api/v1/orders` | Create an order; prices are calculated on the server |
 | GET | `/api/v1/orders/all` | List orders; requires `Authorization: Bearer <ADMIN_TOKEN>` |
+| GET | `/api/v1/reviews` | Approved customer reviews (public) |
+| POST | `/api/v1/reviews` | Submit a review; saved as pending, rate limited per IP |
+| GET | `/api/v1/reviews/all` | List all reviews, pending first; requires the admin token |
+| PATCH | `/api/v1/reviews/{id}` | Approve or reject a review; requires the admin token |
 
 ### Create an order
 
@@ -140,7 +144,20 @@ curl -H "Authorization: Bearer $ADMIN_TOKEN" http://localhost:8080/api/v1/orders
 
 If `ADMIN_TOKEN` is unset, the endpoint returns `503` and does not expose customer names, phones or addresses. If it is set but the token is missing or wrong, it returns `401`.
 
-Staff can also use the private orders page at `/admin.html`. It asks for `ADMIN_TOKEN`, keeps it in the browser tab only, shows the saved orders with their line items and payment state, and exports the filtered list to CSV. The page is `noindex`, not linked from the public site, and the token must only be entered over HTTPS.
+Staff can also use the private orders page at `/admin.html`. It asks for `ADMIN_TOKEN`, keeps it in the browser tab only, shows the saved orders with their line items and payment state, and exports the filtered list to CSV. The same page lists customer reviews and lets staff approve or reject them. The page is `noindex`, not linked from the public site, and the token must only be entered over HTTPS.
+
+### Moderate reviews
+
+A review submitted on the public site is saved as `pending` and is not shown to visitors. Approve it from the admin page, or with the API:
+
+```sh
+curl -X PATCH http://localhost:8080/api/v1/reviews/1 \
+  -H "Authorization: Bearer $ADMIN_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"status":"approved"}'
+```
+
+Use `"rejected"` to hide a review. Public submissions are limited to five per minute per IP address and include a hidden honeypot field for bots. The public endpoint only returns approved reviews.
 
 **HTTPS is required for remote use.** The Go server listens with plain HTTP (`http.ListenAndServe`), which is fine for `localhost`. Before deploying it anywhere remote, put it behind a TLS-terminating reverse proxy (for example Caddy, nginx or a cloud load balancer) and block direct access to port 8080. Otherwise the `Authorization: Bearer` token and the customer names, phones and addresses returned by this endpoint travel in cleartext.
 
@@ -160,6 +177,7 @@ The original snapshot was a standalone marketing page. It is now the `web/` fron
 - **Status:** the open/closed line refreshes every minute, not only on page load.
 - **Go server:** now serves `web/`; the API uses server-side prices, a transaction, size/quantity validation, and a protected orders list. SQLite uses WAL and a busy timeout.
 - **Order capture and admin view:** the order builder now saves each order to `POST /api/v1/orders` before handing off to WhatsApp (and only remembers a save after a successful response). The private `/admin.html` page lists saved orders with line items and payment state, supports search and filters, and exports CSV.
+- **Customer reviews:** visitors can leave a name, a 1–5 star rating and a comment in the Reviews section. Reviews are saved as pending and appear publicly only after staff approve them on `/admin.html`. The static preview has no API, so it shows a WhatsApp fallback instead of the form.
 - **Interaction and reviews:** each photo section changes its background automatically every 5 seconds, with a brighten-in fade and a hover brightness lift; gallery tiles get a light sweep on hover. The hidden testimonial placeholder is now a three-card Google review section with the public rating, and the contact section has a Facebook/TikTok follow card.
 
 ## Before going live

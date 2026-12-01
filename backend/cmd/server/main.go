@@ -56,6 +56,7 @@ func main() {
 	// payment provider. State is in memory and resets when the server restarts.
 	orderLimiter := ratelimit.New(20, time.Minute)
 	checkoutLimiter := ratelimit.New(10, time.Minute)
+	reviewLimiter := ratelimit.New(5, time.Minute)
 
 	// API routes. Go's ServeMux picks the longest matching pattern, so these
 	// win over the static file handler at "/".
@@ -67,6 +68,10 @@ func main() {
 	mux.Handle("/api/v1/payments/checkout", checkoutLimiter.Middleware(http.HandlerFunc(handlers.CreateCheckout)))
 	mux.HandleFunc("/api/v1/payments/verify", handlers.VerifyPayment)
 	mux.HandleFunc("/api/v1/payments/webhook", handlers.PaymentWebhook)
+	mux.HandleFunc("GET /api/v1/reviews", handlers.GetReviews)
+	mux.Handle("POST /api/v1/reviews", reviewLimiter.Middleware(http.HandlerFunc(handlers.CreateReview)))
+	mux.HandleFunc("GET /api/v1/reviews/all", handlers.GetAllReviews)
+	mux.HandleFunc("PATCH /api/v1/reviews/{id}", handlers.UpdateReviewStatus)
 
 	// Static site: web/index.html plus its assets. Run the server from the
 	// repository root, or set WEB_DIR to the absolute path.

@@ -7,9 +7,11 @@
       tokenInput=$("token"),loginStatus=$("loginStatus"),ordersEl=$("orders"),statsEl=$("stats"),
       adminStatus=$("adminStatus"),updatedEl=$("updated"),searchInput=$("search"),
       orderFilter=$("orderFilter"),payFilter=$("payFilter"),refreshBtn=$("refresh"),
-      exportBtn=$("export"),logoutBtn=$("logout"),clearBtn=$("clearFilters"),shownEl=$("shownCount");
+      exportBtn=$("export"),logoutBtn=$("logout"),clearBtn=$("clearFilters"),shownEl=$("shownCount"),
+      reviewStatsEl=$("reviewStats"),reviewListEl=$("reviewList"),reviewsUpdatedEl=$("reviewsUpdated"),
+      reviewAdminStatus=$("reviewAdminStatus");
 
-  var state={token:"",orders:[],products:{},loadedAt:null,busy:false};
+  var state={token:"",orders:[],reviews:[],products:{},loadedAt:null,busy:false,reviewBusy:false};
   var dateFmt=new Intl.DateTimeFormat("en-GB",{day:"2-digit",month:"short",year:"numeric",timeZone:"Africa/Nairobi"});
   var timeFmt=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Africa/Nairobi"});
   var optionNames={swap:"Refill / swap",new_purchase:"New bottle",not_applicable:"Standard"};
@@ -72,6 +74,28 @@
     });
   }
 
+  function fetchReviews(token){
+    return fetch("/api/v1/reviews/all",{
+      method:"GET",
+      headers:{Accept:"application/json",Authorization:"Bearer "+token},
+      credentials:"same-origin",
+      cache:"no-store"
+    }).then(function(response){
+      return response.text().then(function(text){
+        var data=null;
+        try{data=JSON.parse(text)}catch(e){}
+        if(!response.ok){
+          var message=(data&&data.error)||("The server returned HTTP "+response.status+".");
+          var error=new Error(message);
+          error.status=response.status;
+          throw error;
+        }
+        if(!Array.isArray(data))throw new Error("The server did not return a review list.");
+        return data;
+      });
+    });
+  }
+
   function loadProducts(){
     return fetch("/api/v1/products",{headers:{Accept:"application/json"},credentials:"same-origin"})
       .then(function(response){
@@ -90,9 +114,10 @@
     state.token=token;
     loginBtn.disabled=true;
     return loadProducts().then(function(){
-      return fetchOrders(token);
-    }).then(function(orders){
-      state.orders=orders;
+      return Promise.all([fetchOrders(token),fetchReviews(token)]);
+    }).then(function(results){
+      state.orders=results[0];
+      state.reviews=results[1];
       state.loadedAt=new Date();
       try{sessionStorage.setItem(TOKEN_KEY,token)}catch(e){}
       setStatus(loginStatus,"",false);
@@ -100,6 +125,7 @@
       ordersView.hidden=false;
       tokenInput.value="";
       render();
+      renderReviews();
       return true;
     }).catch(function(error){
       if(error&&error.status===401){
@@ -127,12 +153,14 @@
     if(state.busy||!state.token)return;
     state.busy=true;
     refreshBtn.disabled=true;
-    setStatus(adminStatus,"Refreshing orders…",false);
-    fetchOrders(state.token).then(function(orders){
-      state.orders=orders;
+    setStatus(adminStatus,"Refreshing orders and reviews…",false);
+    Promise.all([fetchOrders(state.token),fetchReviews(state.token)]).then(function(results){
+      state.orders=results[0];
+      state.reviews=results[1];
       state.loadedAt=new Date();
       render();
-      setStatus(adminStatus,"Orders updated.",false);
+      renderReviews();
+      setStatus(adminStatus,"Orders and reviews updated.",false);
     }).catch(function(error){
       if(error&&error.status===401){
         forgetToken();
@@ -141,7 +169,7 @@
         setStatus(loginStatus,"Your session expired. Enter the admin token again.",true);
         tokenInput.focus();
       }else{
-        setStatus(adminStatus,error&&error.message?error.message:"Could not refresh orders. Check your connection.",true);
+        setStatus(adminStatus,error&&error.message?error.message:"Could not refresh orders and reviews. Check your connection.",true);
       }
     }).then(function(){
       state.busy=false;
@@ -301,6 +329,113 @@
     return card;
   }
 
+  function reviewCard(review){
+    var card=el("article","order review-admin");
+    var head=el("header","order-head");
+
+    var left=el("div");
+    left.appendChild(el("h2","order-id",review.customer_name));
+    left.appendChild(el("p","note",when(review.created_at)+" (Nairobi)"));
+    head.appendChild(left);
+
+    var right=el("div","order-head-right");
+    var kinds={approved:"paid",pending:"pending",rejected:"failed"};
+    right.appendChild(badge(label(review.status),kinds[review.status]||"unpaid"));
+    head.appendChild(right);
+    card.appendChild(head);
+
+    var rating=Math.max(0,Math.min(5,Number(review.rating)||0));
+    var stars=el("p","review-stars");
+    stars.textContent="★".repeat(rating)+"☆".repeat(5-rating);
+    stars.setAttribute("aria-label",rating+" out of 5 stars");
+    card.appendChild(stars);
+
+    card.appendChild(el("p","review-body",review.comment));
+
+    var actions=el("div","admin-actions");
+    if(review.status!=="approved"){
+      var approve=el("button","btn btn-line","Approve");
+      approve.type="button";
+      approve.addEventListener("click",function(){updateReview(review.id,"approved")});
+      actions.appendChild(approve);
+    }
+    if(review.status!=="rejected"){
+      var reject=el("button","btn btn-line","Reject");
+      reject.type="button";
+      reject.addEventListener("click",function(){updateReview(review.id,"rejected")});
+      actions.appendChild(reject);
+    }
+    if(actions.childNodes.length)card.appendChild(actions);
+    return card;
+  }
+
+  function renderReviews(){
+    reviewListEl.textContent="";
+    reviewStatsEl.textContent="";
+
+    var counts={pending:0,approved:0,rejected:0};
+    state.reviews.forEach(function(review){
+      if(counts[review.status]!=null)counts[review.status]++;
+    });
+    [["Pending",counts.pending],["Approved",counts.approved],["Rejected",counts.rejected]].forEach(function(row){
+      var card=el("div","stat");
+      card.appendChild(el("b",null,String(row[1])));
+      card.appendChild(el("span",null,row[0]));
+      reviewStatsEl.appendChild(card);
+    });
+
+    if(!state.reviews.length){
+      reviewListEl.appendChild(el("p","empty","No reviews have been submitted yet."));
+    }else{
+      var fragment=document.createDocumentFragment();
+      state.reviews.forEach(function(review){fragment.appendChild(reviewCard(review))});
+      reviewListEl.appendChild(fragment);
+    }
+    reviewsUpdatedEl.textContent=state.loadedAt?"Showing "+state.reviews.length+" review(s).":"Not loaded yet.";
+  }
+
+  function updateReview(id,status){
+    if(state.reviewBusy||!state.token)return;
+    state.reviewBusy=true;
+    setStatus(reviewAdminStatus,"Saving review…",false);
+    fetch("/api/v1/reviews/"+encodeURIComponent(id),{
+      method:"PATCH",
+      headers:{Accept:"application/json","Content-Type":"application/json",Authorization:"Bearer "+state.token},
+      credentials:"same-origin",
+      body:JSON.stringify({status:status})
+    }).then(function(response){
+      return response.text().then(function(text){
+        var data=null;
+        try{data=JSON.parse(text)}catch(e){}
+        if(!response.ok){
+          var message=(data&&data.error)||("The server returned HTTP "+response.status+".");
+          var error=new Error(message);
+          error.status=response.status;
+          throw error;
+        }
+        return data;
+      });
+    }).then(function(updated){
+      state.reviews=state.reviews.map(function(review){
+        return review.id===updated.id?updated:review;
+      });
+      renderReviews();
+      setStatus(reviewAdminStatus,"Review "+updated.status+".",false);
+    }).catch(function(error){
+      if(error&&error.status===401){
+        forgetToken();
+        ordersView.hidden=true;
+        loginPanel.hidden=false;
+        setStatus(loginStatus,"Your session expired. Enter the admin token again.",true);
+        tokenInput.focus();
+      }else{
+        setStatus(reviewAdminStatus,error&&error.message?error.message:"Could not update the review.",true);
+      }
+    }).then(function(){
+      state.reviewBusy=false;
+    });
+  }
+
   function render(){
     var orders=filteredOrders();
     renderStats();
@@ -364,10 +499,15 @@
     ordersView.hidden=true;
     loginPanel.hidden=false;
     loginForm.reset();
+    state.reviews=[];
     ordersEl.textContent="";
     statsEl.textContent="";
     shownEl.textContent="";
+    reviewListEl.textContent="";
+    reviewStatsEl.textContent="";
+    reviewsUpdatedEl.textContent="Not loaded yet.";
     setStatus(adminStatus,"",false);
+    setStatus(reviewAdminStatus,"",false);
     setStatus(loginStatus,"Signed out of this tab.",false);
     tokenInput.focus();
   }

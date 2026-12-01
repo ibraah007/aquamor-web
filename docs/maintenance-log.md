@@ -6,6 +6,27 @@ Keep it short. Link to the issue, PR or file when there is one.
 
 ---
 
+## 1 December 2026
+
+### Customer reviews on the website
+
+- The client asked for people to be able to comment on or review the site. The
+  Reviews section now keeps the three Google reviews and adds a form for a
+  name, a 1–5 star rating and a comment, plus a "Reviews from this website"
+  list.
+- New reviews are saved as **pending** and only appear publicly after staff
+  approve them. The admin page (`/admin.html`) is now "Orders and reviews" and
+  shows pending, approved and rejected reviews with Approve and Reject buttons.
+- Public submissions are limited to five per minute per IP, with a hidden
+  honeypot field and length limits. The public API returns approved reviews
+  only; the admin endpoints still require `ADMIN_TOKEN`.
+- The static GitHub Pages preview has no API, so it hides the form and shows a
+  WhatsApp fallback. The feature works on the Go server.
+- All new labels and messages have Swahili translations. Tests cover the
+  approval flow, validation, honeypot and admin authentication.
+
+See [`status.md`](status.md) section 39.
+
 ## 18 November 2026
 
 ### Content corrections: hours, prices wording, photos and label designer
