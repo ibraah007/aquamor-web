@@ -69,7 +69,7 @@ A mobile-first, one-page website for Aquamor, a purified drinking water business
 - [x] **About:** company story, official tagline, pumps and dispensers, with a team photo
 - [x] **FAQ:** ten tap-to-open questions, answered only with confirmed facts
 - [x] **Contact:** address, hours, WhatsApp, calls (two numbers), email, Paybill with Copy buttons, Get directions (Google Maps), Facebook (AQUAMOR NGARA) and TikTok buttons
-- [x] **Reviews:** three verified Google reviews with the 4.9/5 rating from 24 reviews and a link to the full listing (see section 37), plus an on-site review form; new reviews stay pending until staff approve them (see section 39)
+- [x] **Reviews:** three verified Google reviews with the 4.9/5 rating from 24 reviews and a link to the full listing (see section 37), plus an on-site review form; new reviews stay pending until staff approve them (see section 41)
 
 ### Languages and search
 - [x] **English / Swahili switch** (SW / EN button), remembered between visits; WhatsApp messages are written in the chosen language, including product names and Delivery/Pickup
@@ -103,7 +103,7 @@ Refill station, glass bottle rows, custom church labels, Wave360 label bottle, s
 > registration and the hosting handover.
 
 ### A. Blocking: needed from the client
-1. **Domain registration and handover:** the client prefers `aquamorwater.co.ke` and wants registration under AQUAMOR PURIFIED DRINKING WATER, with Aquamor keeping ownership and control. Confirm who completes the registration and the DNS/hosting handover.
+1. ~~**Domain registration and handover:** the client prefers `aquamorwater.co.ke` and wants registration under AQUAMOR PURIFIED DRINKING WATER, with Aquamor keeping ownership and control. Confirm who completes the registration and the DNS/hosting handover.~~ **Registered 18 November 2026** via Truehost; see section 39. Remaining: DNS access and pointing the domain at the server. Confirm the registrant name should read AQUAMOR PURIFIED DRINKING WATER (the invoice shows "Aquamor Drinking Water, Benard Opudo").
 
 All other client details requested on 13 November 2026 were confirmed on 16 November 2026; see section 28.
 
@@ -119,19 +119,19 @@ All other client details requested on 13 November 2026 were confirmed on 16 Nove
 - Shop front on Musindi Road, taken from the street
 - Graduation and corporate event photos (church-event and wedding-reception photos are now added)
 - A close-up of a glass bottle with its label
-- [x] Two or three real customer comments — three Google reviews added (see section 37); visitors can also submit their own reviews on the site (section 39)
+- [x] Two or three real customer comments — three Google reviews added (see section 37); visitors can also submit their own reviews on the site (section 41)
 - Original before/after stills for the cleaning service (the current ones are small crops from a flyer; a short cleaning video clip is now on the site)
 - A named person for the About page, only if the client wants one
 
 ### D. To verify
 - **KEBS:** the client's certification is currently with their supplier; their own permit is in process and expected in February next year. No permit number or certificate is available to publish, so the site makes no certification claim. The purification steps were supplied on 16 November 2026 and are published without the individual sediment-filter micron sizes.
 - **Swahili text:** internal review completed on 16 November 2026 (awkward phrases refined). A native-speaker read-through is still recommended before launch.
-- **Domain ownership:** confirm that `aquamorwater.co.ke` is registered under AQUAMOR PURIFIED DRINKING WATER and that the client retains the registrar login and renewal control. Aquamor will pay the annual renewal.
+- **Domain ownership:** `aquamorwater.co.ke` is registered and paid through 17 November 2027 (section 39). Confirm the registrant name reads AQUAMOR PURIFIED DRINKING WATER (invoice shows "Aquamor Drinking Water, Benard Opudo") and that the client retains the registrar login and renewal control. Aquamor will pay the annual renewal.
 
 ### E. Handover tasks (week 4)
 - Client review and the agreed revision rounds
-- Register the preferred domain `aquamorwater.co.ke` under AQUAMOR PURIFIED DRINKING WATER and set up hosting using [`deployment.md`](deployment.md)
-- Move the site to the domain (this is when the Google search data matters most)
+- ~~Register the preferred domain `aquamorwater.co.ke` under AQUAMOR PURIFIED DRINKING WATER and set up hosting using [`deployment.md`](deployment.md)~~ — domain registered 18 November 2026 (section 39); hosting/DNS still to do
+- Point DNS at the server and move the site to the domain (this is when the Google search data matters most)
 - Hand over, plus the client change-request sheet and the maintainer guide
 - Work through [`launch-checklist.md`](launch-checklist.md) before announcing the domain
 - Online payment activation is deferred to a later phase; no launch action is needed beyond keeping the payment values empty.
@@ -398,12 +398,13 @@ The client sent the confirmed business details in writing. The site, price card 
 - No KEBS number, certification or health claim was added.
 - The purification steps are listed exactly as supplied; individual micron sizes are omitted.
 
-### Launch status (16 November 2026)
-- **Static preview:** published from the `gh-pages` branch at <https://ibraah007.github.io/aquamor-web/>. It is the static site only; the Go API, admin orders and online payment pages are not available there.
+### Launch status (16 November 2026, updated 20 November 2026)
+- **Live site:** <https://aquamorwater.co.ke> is live over HTTPS, with HTTP and `www` redirecting to the apex domain. It is served by GitHub Pages from `gh-pages`; see section 40.
+- **Static preview:** also still available at <https://ibraah007.github.io/aquamor-web/>. It is the static site only; the Go API, admin orders and online payment pages are not available there.
 - **Online payments:** deferred to a later phase. No Flutterwave merchant account, API keys or webhook secret are needed for launch; the code stays hidden until configured.
 - **Permissions:** the project owner cleared the existing gallery labels and the Paybill display for this build.
 - **Swahili:** internal review completed and awkward phrases refined; a native-speaker read-through is still recommended.
-- **Still external:** register `aquamorwater.co.ke` under AQUAMOR PURIFIED DRINKING WATER, then complete DNS/TLS/hosting handover.
+- **Domain, DNS and TLS:** done. The domain is registered (section 39) and the static site is live on it via GitHub Pages (section 40). A server/backend is only needed if the client wants saved orders or the admin page.
 - **Optional:** testimonials, original cleaning stills, shop-front/graduation/corporate photos, and a physical-device test.
 
 ## 29. Final QA on the published preview (17 November 2026)
@@ -726,7 +727,39 @@ photos; the photos should come and go by themselves.
   that no control pills are created and the background photos advance
   automatically.
 
-## 39. Customer reviews on the site (1 December 2026)
+
+## 39. Domain registered (19 November 2026)
+
+The client purchased and paid for the preferred domain. Evidence supplied as four screenshots: the Truehost domain search, the invoice email, the invoice document and the earlier invoice notice.
+
+- **Domain:** `aquamorwater.co.ke`
+- **Registrar:** Truehost AI LTD (Truehost Cloud), Juja–Thika Superhighway, Nairobi; Tax ID P052258145G.
+- **Registrant on invoice:** "Aquamor Drinking Water, Benard Opudo, 2502, Musindi road, Nairobi 00200". The intended registrant is AQUAMOR PURIFIED DRINKING WATER; flagged for a name check with the registrar.
+- **Registration period:** 18 November 2026 to 17 November 2027 (one year), with email forwarding.
+- **Invoice:** #674341 (document KRACU0400002830/32033; payment/order 597680); Ksh 999.00 less a Ksh 700.00 promotional code (TLDBEEKE) = Ksh 299.00, plus 16% VAT Ksh 47.84 = **Ksh 346.84**, paid by M-Pesa on 19 November 2026 at 13:01 (SCU ID KRACU0400002830, receipt 31949).
+- **Client email on the account:** `aquamor2020@gmail.com`.
+- A later search on the Truehost site (19 November 2026) reports `aquamorwater.co.ke is already taken`, consistent with the domain now being held in the client's account.
+
+### What this unblocks
+- The domain is already written into `web/index.html` (`canonical`, Open Graph), `robots.txt`, `sitemap.xml`, `deploy/Caddyfile` and the environment example, so no site text changes are needed.
+- **Next:** get DNS access from the client (registrar login or nameserver control), point `A`/`AAAA` at the server, then work through `launch-checklist.md` section C (Caddy address, certificate, HTTPS and `www` redirect, firewall, `ADMIN_TOKEN`, service on boot).
+
+### Security note
+The email screenshots contain the client's personal details and a Truehost auto-login link with a `zmkey` token. Do not publish or commit them; keep the invoice PDF privately on file.
+
+## 40. Site live on the custom domain (20 November 2026)
+
+The static site is now live on the client's paid domain, served by GitHub Pages.
+
+- **DNS (Truehost):** Truehost added four `A` records on `@` (185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153) and a `CNAME` on `www` → `ibraah007.github.io`. The existing `MX`/`TXT` email records were left untouched.
+- **GitHub Pages:** the `gh-pages` branch has a `CNAME` file set to `aquamorwater.co.ke`, so Pages serves the custom domain. Source: `gh-pages` root, build type legacy.
+- **HTTPS:** the Let's Encrypt certificate was approved by GitHub for both `aquamorwater.co.ke` and `www.aquamorwater.co.ke`, expiring 18 February 2027 and renewed automatically. "Enforce HTTPS" is on.
+- **Redirects:** `http://` → `https://` and `www.` → apex both work; the page title and content were verified over HTTPS.
+- **Email:** the Truehost email forwarding records were not changed.
+- **Scope:** this is the static site only. Orders still go through WhatsApp; there is no server, database, admin orders page or online payment on this deployment. Adopting the Go backend later would need the server steps in [`deployment.md`](deployment.md).
+- **Still outstanding:** correct the registrant name to AQUAMOR PURIFIED DRINKING WATER with Truehost, a native-speaker Swahili read-through, and final client sign-off.
+
+## 41. Customer reviews on the site (1 December 2026)
 
 The client asked for people to be able to comment on or review the website. The
 existing Google reviews stay; visitors can now also leave a review on the site.
@@ -752,8 +785,17 @@ existing Google reviews stay; visitors can now also leave a review on the site.
   headless Chromium pass confirmed the approved review card, the pending review
   in the admin list, the Approve/Reject buttons, the Swahili labels and the
   desktop/mobile layouts. Cache versions are now `?v=20261201a`.
+- **Review follow-up (PR #48):** the admin review list is bounded and paginated
+  (`limit`/`offset`, 100 per request, newest pending first) with a status filter
+  and a "Load more reviews" button, so every review stays reachable. A review
+  read failure now returns 500 instead of a partial list. On `/admin.html`, an
+  orders or reviews request can no longer discard the other's result, a delayed
+  401 cannot end a newer session, and a refresh cannot overwrite a moderation
+  change that completed while it was waiting. Public review dates and the star
+  `aria-label` follow the language switch. Cache versions are now
+  `?v=20261201d`.
 
-## 40. Header grouping and a moving gallery (1 December 2026)
+## 42. Header grouping and a moving gallery (1 December 2026)
 
 The client found the navigation links too spread out and asked for the gallery
 photos to move from right to left.
@@ -771,4 +813,4 @@ photos to move from right to left.
 - **Checks:** headless Chromium confirmed no horizontal page overflow at 500,
   1121, 1280 and 1600px, the grouped navigation, the moving reel, pause and
   filter behaviour, the lightbox, and the reduced-motion fallback. Cache
-  versions are now `?v=20261201c`.
+  versions are now `?v=20261201d`.

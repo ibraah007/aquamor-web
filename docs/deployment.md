@@ -1,10 +1,19 @@
 # Deployment and launch runbook
 
-This is the technical runbook for putting the site on a server. The domain name,
-DNS access and final client sign-off are still needed from the client (issue
-#19); everything else can be prepared before then. For the ordered launch-day
-sequence, with an owner and a gate for each step, see
+This is the technical runbook for putting the site on a server. The domain
+`aquamorwater.co.ke` is registered and paid (Truehost, 18 November 2026; see
+`docs/status.md` section 39). DNS access and final client sign-off are still
+needed from the client (issue #19); everything else can be prepared before then.
+For the ordered launch-day sequence, with an owner and a gate for each step, see
 [`go-live-runbook.md`](go-live-runbook.md).
+
+> **Current status (20 November 2026):** the static site is already live on
+> <https://aquamorwater.co.ke> via GitHub Pages and Truehost DNS, with HTTPS
+> enforced (see `docs/status.md` section 40). This runbook only applies if the
+> client adopts the Go backend — that is, if saved orders, the admin orders page
+> or online payments are needed. The DNS and TLS steps here are specific to
+> running it on your own server and are not required for the current Pages
+> deployment.
 
 The examples use:
 
@@ -19,6 +28,22 @@ The examples use:
 
 The Go server binds to `127.0.0.1:8080` by default, so only the local reverse
 proxy can reach it. Do not expose port 8080 in the firewall.
+
+## 0. Quick start on a fresh server
+
+On a new Ubuntu LTS server, the steps below are automated by
+[`deploy/bootstrap-server.sh`](../deploy/bootstrap-server.sh):
+
+```sh
+sudo ./deploy/bootstrap-server.sh aquamorwater.co.ke
+```
+
+It installs the packages and Caddy, creates the service account and database
+directory, builds and installs the backend, writes `/etc/aquamor/aquamor.env`
+with a generated `ADMIN_TOKEN`, enables the service, configures Caddy and the
+firewall, and installs the daily backup cron job. It keeps an existing env file
+and is safe to re-run. The manual steps remain below for review and for
+non-Ubuntu hosts.
 
 ## 1. Before you start
 
@@ -125,10 +150,30 @@ curl -fsS http://127.0.0.1:8080/api/v1/health
 
 ## 6. DNS and Caddy
 
-1. Point the domain's `A` record (and `AAAA` if the server has IPv6) at the
-   server's public IP address.
-2. Wait for DNS to resolve: `dig +short aquamorwater.co.ke`.
-3. Install Caddy using the instructions for your distribution, then install the
+DNS is not set up yet. This step needs the client's TrueHost DNS access; the
+server's public IP comes from provisioning.
+
+1. Get the server's public IP from the `./deploy/aws-provision.sh` output (or the
+   AWS console). Its output ends with the records to add:
+
+   ```
+   A  @    <PUBLIC_IP>
+   A  www  <PUBLIC_IP>
+   ```
+
+2. At TrueHost (client area → Domains → `aquamorwater.co.ke` → DNS Zone
+   Editor / Manage DNS):
+   - Confirm the domain uses TrueHost's nameservers. If it points elsewhere,
+     either switch the nameservers to TrueHost's or create the records at the
+     current DNS host.
+   - Add or replace an `A` record for `@` with the server's public IP.
+   - Add or replace an `A` record for `www` with the same IP.
+   - Delete any conflicting `A`/`AAAA` or parking/forwarding records on `@` and
+     `www`. Only add `AAAA` if the server actually has IPv6.
+   - Leave the existing `MX`/`TXT` (email forwarding) records untouched.
+3. Wait for DNS to resolve: `dig +short aquamorwater.co.ke` and
+   `dig +short www.aquamorwater.co.ke` should both return the server IP.
+4. Install Caddy using the instructions for your distribution, then install the
    example configuration:
 
 ```sh
@@ -355,8 +400,10 @@ data was damaged.
 
 ## Still blocked on the client
 
-- The domain name and DNS access.
-- The official business name and tagline (used in the page title and structured
-  data).
-- Prices, delivery rules and KEBS details (see `docs/status.md` section 5A).
-- Final content and photo permissions before the site is public.
+- DNS access (registrar login or nameserver control) so `A`/`AAAA` can point at
+  the server.
+- Confirmation that the registrant name reads AQUAMOR PURIFIED DRINKING WATER.
+- A native-speaker Swahili read-through and final client sign-off.
+
+The domain, business name and tagline, prices, delivery rules and photo
+permissions are now confirmed (see `docs/status.md` section 5).

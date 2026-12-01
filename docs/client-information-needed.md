@@ -33,16 +33,10 @@ No KEBS number, certification claim or health claim is published. The supplier's
 
 ## 2. What is still needed to go live
 
-1. **Domain registration.** Register `aquamorwater.co.ke` under AQUAMOR PURIFIED DRINKING WATER. Aquamor should keep the registrar login, ownership and renewal control, and pay the yearly renewal. We only need the technical DNS access so the site stays online. Confirm that the domain has been registered and by whom.
-2. **Hosting.** The preview is a demo: it cannot save orders and has no staff page. The live site needs a small hosting account that stays online all the time, at roughly Ksh 1,500–3,000 per month. Choose one:
-   - **(a) Aquamor buys it** in the business name and sends us the login (recommended — Aquamor owns it), or
-   - **(b) we buy it** and hand over the login at launch, or
-   - **(c) you already have hosting** — send the login and we will check whether it is suitable.
-
-   Do not buy an e-commerce or website-builder package; the basic plan is enough. Also tell us whether we should look after it every month (updates, backups, monitoring) or hand everything over after launch. Send any password through a password manager or read it on a call, never in a WhatsApp group.
-3. **Swahili check.** The site copy has been reviewed internally. One native Swahili speaker from the team should read it once and tell us if any wording sounds unnatural.
-4. **Optional photos.** Send original photo files, not screenshots, if you have them: the shop front from the street, graduation or corporate event photos, a close-up of a glass bottle with its label, and original cleaning before/after photos.
-5. **Permissions.** The current build keeps the other customers' labels already in the gallery (Wave360 and the church labels) and the Paybill number on the website, as it is on your flyers. Tell us if you want either removed.
+1. **Domain and DNS access.** `aquamorwater.co.ke` is now registered and paid for (Truehost, renews 17 November 2027) — thank you. We only need the technical DNS access (or the registrar login) so we can point the domain at the server and switch the site on. If possible, ask the registrar to show the registrant name as AQUAMOR PURIFIED DRINKING WATER; the current invoice reads "Aquamor Drinking Water, Benard Opudo".
+2. **Swahili check.** The site copy has been reviewed internally. One native Swahili speaker from the team should read it once and tell us if any wording sounds unnatural.
+3. **Optional photos.** Send original photo files, not screenshots, if you have them: the shop front from the street, graduation or corporate event photos, a close-up of a glass bottle with its label, and original cleaning before/after photos.
+4. **Permissions.** The current build keeps the other customers' labels already in the gallery (Wave360 and the church labels) and the Paybill number on the website, as it is on your flyers. Tell us if you want either removed.
 
 **Online payments are deferred to a later phase.** Customers order through WhatsApp as they do now. No Flutterwave account, API keys or webhook secret are needed for launch.
 
@@ -54,13 +48,13 @@ No KEBS number, certification claim or health claim is published. The supplier's
 Aquamor website — remaining items
 
 1. Domain aquamorwater.co.ke:
-   Registered on:            Registered in the name of:
+   Registered:               yes (Truehost, renews 17 Nov 2027)
+   Registered in the name of:
    Registrar login held by:  Renewal paid by:
-2. Hosting: option a / b / c (see section 2)
-   Account in the name of:   Monthly manager: us / you
-3. Swahili check by (name):
-4. Optional photos attached: yes / no
-5. Remove other customers' labels: yes / no
+   DNS access provided:      yes / no
+2. Swahili check by (name):
+3. Optional photos attached: yes / no
+4. Remove other customers' labels: yes / no
    Remove the Paybill number: yes / no
 ```
 
