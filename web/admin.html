@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Orders | Aquamor admin</title>
-<meta name="description" content="Private order list for Aquamor staff.">
+<title>Orders and reviews | Aquamor admin</title>
+<meta name="description" content="Private order list and review moderation for Aquamor staff.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#06476a" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#06151e" media="(prefers-color-scheme: dark)">
@@ -12,9 +12,9 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/styles.css?v=20261119c">
-<link rel="stylesheet" href="css/photos.css?v=20261119c">
-<link rel="stylesheet" href="css/admin.css?v=20261119c">
+<link rel="stylesheet" href="css/styles.css?v=20261201d">
+<link rel="stylesheet" href="css/photos.css?v=20261201d">
+<link rel="stylesheet" href="css/admin.css?v=20261201d">
 </head>
 <body class="admin">
 <a class="skip" href="#main">Skip to content</a>
@@ -32,8 +32,8 @@
     <div class="wrap">
 
       <div class="panel admin-login" id="loginPanel">
-        <h1 class="admin-title">Orders</h1>
-        <p class="lead">Enter the admin token to see recent orders. Customer names, phone numbers and email addresses are private.</p>
+        <h1 class="admin-title">Orders and reviews</h1>
+        <p class="lead">Enter the admin token to see recent orders and check customer reviews. Customer names, phone numbers and email addresses are private.</p>
         <form id="loginForm" novalidate>
           <label for="token">Admin token</label>
           <input id="token" name="token" type="password" autocomplete="current-password" spellcheck="false" aria-describedby="loginNote">
@@ -87,12 +87,25 @@
 
         <p class="note" id="shownCount" aria-live="polite"></p>
         <div id="orders"></div>
+
+        <div class="admin-reviews">
+          <div class="admin-head">
+            <div>
+              <h2 class="admin-title">Reviews</h2>
+              <p class="note" id="reviewsUpdated">Not loaded yet.</p>
+            </div>
+          </div>
+          <p class="admin-status" id="reviewAdminStatus" role="status" aria-live="polite"></p>
+          <div class="stats" id="reviewStats"></div>
+          <div id="reviewList"></div>
+          <button class="btn btn-line" type="button" id="reviewsMore" hidden>Load more reviews</button>
+        </div>
       </div>
 
     </div>
   </section>
 </main>
 <footer><div class="wrap">© 2026 Aquamor Purified Drinking Water. Private staff page.</div></footer>
-<script src="js/admin.js?v=20261119c" defer></script>
+<script src="js/admin.js?v=20261201d" defer></script>
 </body>
 </html>

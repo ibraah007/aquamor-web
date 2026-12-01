@@ -315,6 +315,35 @@
   "Read all reviews on Google": "Soma maoni yote kwenye Google",
   "Google review · September 2026": "Maoni ya Google · Septemba 2026",
   "Google review · July 2026": "Maoni ya Google · Julai 2026",
+  "Reviews from this website": "Maoni kutoka kwa tovuti hii",
+  "No website reviews yet. Be the first to leave one.": "Bado hakuna maoni ya tovuti. Kuwa wa kwanza kuacha maoni.",
+  "Leave a review": "Acha maoni",
+  "Reviews left here are checked by our team before they appear. Your name and review will be shown publicly.": "Maoni yanayoachwa hapa hukaguliwa na timu yetu kabla ya kuonekana. Jina lako na maoni yako yataonekana hadharani.",
+  "Your rating": "Kiwango chako",
+  "Your review": "Maoni yako",
+  "5 stars – Excellent": "Nyota 5 – Bora sana",
+  "4 stars – Good": "Nyota 4 – Nzuri",
+  "3 stars – Okay": "Nyota 3 – Wastani",
+  "2 stars – Poor": "Nyota 2 – Dhaifu",
+  "1 star – Bad": "Nyota 1 – Mbaya",
+  "1 out of 5 stars": "Nyota 1 kati ya 5",
+  "2 out of 5 stars": "Nyota 2 kati ya 5",
+  "3 out of 5 stars": "Nyota 3 kati ya 5",
+  "4 out of 5 stars": "Nyota 4 kati ya 5",
+  "5 out of 5 stars": "Nyota 5 kati ya 5",
+  "Send review": "Tuma maoni",
+  "Website review": "Maoni ya tovuti",
+  "Visitor reviews are available on the live site.": "Maoni ya wageni yanapatikana kwenye tovuti halisi.",
+  "Send us your review on WhatsApp": "Tutumie maoni yako kupitia WhatsApp",
+  "instead.": "badala yake.",
+  "Please enter your name.": "Tafadhali weka jina lako.",
+  "Please choose a rating from 1 to 5 stars.": "Tafadhali chagua kiwango cha nyota 1 hadi 5.",
+  "Please write a short review (at least 5 characters).": "Tafadhali andika maoni mafupi (angalau herufi 5).",
+  "Sending your review…": "Inatuma maoni yako…",
+  "Thank you! Your review will appear after we check it.": "Asante! Maoni yako yataonekana baada ya sisi kuyakagua.",
+  "Could not send your review. Please try again.": "Imeshindwa kutuma maoni yako. Tafadhali jaribu tena.",
+  "Pause photos": "Simamisha picha",
+  "Play photos": "Endeleza picha",
   "Follow us": "Tufuate"
 };
   var PH = {
@@ -368,6 +397,8 @@
     if(book)book.href=wa(isSw?"Habari Aquamor, ningependa kuweka miadi ya kusafisha dispenser.":"Hello Aquamor, I would like to book a dispenser cleaning and sanitizing service.");
     var chat=document.getElementById("chatWa");
     if(chat)chat.href=wa(isSw?"Habari Aquamor, ningependa kuuliza kuhusu maji yenu.":"Hello Aquamor, I would like to ask about your water.");
+    var reviewWa=document.getElementById("reviewWa");
+    if(reviewWa)reviewWa.href=wa(isSw?"Habari Aquamor, ningependa kuacha maoni.":"Hello Aquamor, I would like to leave a review.");
     var langBtn=document.getElementById("langBtn");
     if(langBtn){langBtn.textContent=isSw?"EN":"SW";langBtn.setAttribute("aria-label",(isSw?"EN":"SW")+" · Badilisha lugha / Switch language")}
     try{localStorage.setItem("aquamor-lang",l)}catch(e){}

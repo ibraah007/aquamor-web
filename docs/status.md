@@ -1,6 +1,6 @@
 # Aquamor Purified Drinking Water: Website Project Status
 
-**Updated:** 19 November 2026
+**Updated:** 1 December 2026
 **Project start:** 10 November 2026
 **Target delivery:** about 10 December 2026 (one month)
 **Repository:** the site is in `web/`; the Go API is in `backend/` (see the root `README.md`)
@@ -63,13 +63,13 @@ A mobile-first, one-page website for Aquamor, a purified drinking water business
 - [x] **Printable price card:** a standalone A4 page for the shop counter with the confirmed refill and new-bottle prices, bottled-water quotation, customisation and cleaning charges, delivery areas, tagline and WhatsApp number (linked from the docs; not part of the one-page site)
 - [x] **How it works and who/where we deliver to:** three steps (choose your water, order on WhatsApp, delivery or pickup), the business types served and the delivery areas; free delivery depends on distance and quantity
 - [x] **Dispenser cleaning and sanitizing:** four service points, before / cleaning / after photos, the Ksh 500–1,000 price range, book on WhatsApp
-- [x] **Our work (gallery):** 39 real photos, four short video clips, filter buttons (Bottles, Events, Refills, Team), tap to enlarge
+- [x] **Our work (gallery):** 39 real photos in a slow right-to-left reel with a Pause button, four short video clips, filter buttons (Bottles, Events, Refills, Team), tap to enlarge
 - [x] **Colour and motion:** 5-second fading photos behind seven sections, tinted planner/gallery/about/FAQ, colourful step and card accents, hover feedback and a scroll-progress line
 - [x] **Water purification process:** the client's eight steps, without individual micron sizes
 - [x] **About:** company story, official tagline, pumps and dispensers, with a team photo
 - [x] **FAQ:** ten tap-to-open questions, answered only with confirmed facts
 - [x] **Contact:** address, hours, WhatsApp, calls (two numbers), email, Paybill with Copy buttons, Get directions (Google Maps), Facebook (AQUAMOR NGARA) and TikTok buttons
-- [x] **Reviews:** three verified Google reviews with the 4.9/5 rating from 24 reviews and a link to the full listing (see section 37)
+- [x] **Reviews:** three verified Google reviews with the 4.9/5 rating from 24 reviews and a link to the full listing (see section 37), plus an on-site review form; new reviews stay pending until staff approve them (see section 41)
 
 ### Languages and search
 - [x] **English / Swahili switch** (SW / EN button), remembered between visits; WhatsApp messages are written in the chosen language, including product names and Delivery/Pickup
@@ -119,7 +119,7 @@ All other client details requested on 13 November 2026 were confirmed on 16 Nove
 - Shop front on Musindi Road, taken from the street
 - Graduation and corporate event photos (church-event and wedding-reception photos are now added)
 - A close-up of a glass bottle with its label
-- [x] Two or three real customer comments — three Google reviews added (see section 37)
+- [x] Two or three real customer comments — three Google reviews added (see section 37); visitors can also submit their own reviews on the site (section 41)
 - Original before/after stills for the cleaning service (the current ones are small crops from a flyer; a short cleaning video clip is now on the site)
 - A named person for the About page, only if the client wants one
 
@@ -727,6 +727,7 @@ photos; the photos should come and go by themselves.
   that no control pills are created and the background photos advance
   automatically.
 
+
 ## 39. Domain registered (19 November 2026)
 
 The client purchased and paid for the preferred domain. Evidence supplied as four screenshots: the Truehost domain search, the invoice email, the invoice document and the earlier invoice notice.
@@ -757,3 +758,59 @@ The static site is now live on the client's paid domain, served by GitHub Pages.
 - **Email:** the Truehost email forwarding records were not changed.
 - **Scope:** this is the static site only. Orders still go through WhatsApp; there is no server, database, admin orders page or online payment on this deployment. Adopting the Go backend later would need the server steps in [`deployment.md`](deployment.md).
 - **Still outstanding:** correct the registrant name to AQUAMOR PURIFIED DRINKING WATER with Truehost, a native-speaker Swahili read-through, and final client sign-off.
+
+## 41. Customer reviews on the site (1 December 2026)
+
+The client asked for people to be able to comment on or review the website. The
+existing Google reviews stay; visitors can now also leave a review on the site.
+
+- **Public form:** the Reviews section has "Reviews from this website" and a
+  form for a name, a 1–5 star rating and a comment. Approved website reviews
+  appear in the same card style as the Google reviews, with the reviewer's name
+  and month.
+- **Moderation:** a submitted review is saved as `pending` and is not shown to
+  visitors. Staff approve or reject it on `/admin.html`, which is now titled
+  "Orders and reviews" and shows pending, approved and rejected counts.
+- **API:** `GET /api/v1/reviews` returns approved reviews only.
+  `POST /api/v1/reviews` accepts a public submission (five per minute per IP,
+  a hidden honeypot field, and 2–60 character names and 5–600 character
+  comments). `GET /api/v1/reviews/all` and `PATCH /api/v1/reviews/{id}` require
+  `Authorization: Bearer <ADMIN_TOKEN>`.
+- **Static preview:** the GitHub Pages preview has no API, so the form is hidden
+  there and a WhatsApp fallback is shown instead. The production site uses the
+  Go server.
+- **Swahili:** every new label and every form message has a translation, and
+  dynamically rendered review cards go through the existing dictionary.
+- **Checks:** `go test ./...`, `go vet ./...` and `node --check` pass. A
+  headless Chromium pass confirmed the approved review card, the pending review
+  in the admin list, the Approve/Reject buttons, the Swahili labels and the
+  desktop/mobile layouts. Cache versions are now `?v=20261201a`.
+- **Review follow-up (PR #48):** the admin review list is bounded and paginated
+  (`limit`/`offset`, 100 per request, newest pending first) with a status filter
+  and a "Load more reviews" button, so every review stays reachable. A review
+  read failure now returns 500 instead of a partial list. On `/admin.html`, an
+  orders or reviews request can no longer discard the other's result, a delayed
+  401 cannot end a newer session, and a refresh cannot overwrite a moderation
+  change that completed while it was waiting. Public review dates and the star
+  `aria-label` follow the language switch. Cache versions are now
+  `?v=20261201d`.
+
+## 42. Header grouping and a moving gallery (1 December 2026)
+
+The client found the navigation links too spread out and asked for the gallery
+photos to move from right to left.
+
+- **Header:** the links, language switch and "Order now" button now sit
+  together on the right; the brand stays on the left. The links no longer float
+  in the middle of a wide empty row. Below 1120px the hamburger menu is used,
+  which gives the links more room on small laptops and tablets.
+- **Gallery:** the static grid is now one horizontal reel that moves slowly
+  from right to left. Tiles pause on hover, keyboard focus, when the section is
+  off-screen, and with the new **Pause photos** / **Play photos** button. The
+  five filters and the tap-to-enlarge view still work.
+- **Reduced motion:** no automatic movement and no duplicate tiles; the photos
+  are a manually scrollable strip instead. The Pause button stays hidden.
+- **Checks:** headless Chromium confirmed no horizontal page overflow at 500,
+  1121, 1280 and 1600px, the grouped navigation, the moving reel, pause and
+  filter behaviour, the lightbox, and the reduced-motion fallback. Cache
+  versions are now `?v=20261201d`.

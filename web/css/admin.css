@@ -44,3 +44,8 @@
 .order th{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
 .order td.num,.order th.num{text-align:right;white-space:nowrap}
 .empty{padding:30px;text-align:center;color:var(--muted);border:1.5px dashed var(--line);border-radius:16px}
+.admin-reviews{margin-top:48px;padding-top:30px;border-top:1.5px solid var(--line)}
+.admin-reviews .admin-title{font-size:clamp(1.5rem,4vw,2rem)}
+.review-admin .order-id{font-size:1.05rem}
+.review-stars{color:var(--sun);letter-spacing:.1em;font-size:1rem;margin:0 0 8px;font-weight:600}
+.review-body{margin:0 0 14px;font-size:1rem;white-space:pre-wrap;overflow-wrap:anywhere}

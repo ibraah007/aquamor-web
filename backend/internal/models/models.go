@@ -55,6 +55,26 @@ type Order struct {
 	Items              []OrderItem `json:"items,omitempty"`
 }
 
+// Review is a customer review submitted from the public site. Reviews are
+// saved as pending and only shown publicly after staff approve them.
+type Review struct {
+	ID           int       `json:"id"`
+	CustomerName string    `json:"customer_name"`
+	Rating       int       `json:"rating"` // 1 to 5
+	Comment      string    `json:"comment"`
+	Status       string    `json:"status"` // 'pending', 'approved', 'rejected'
+	CreatedAt    time.Time `json:"created_at"`
+}
+
+// ReviewRequest is the public form payload. Website is a honeypot field: real
+// visitors leave it empty, so a filled value is silently discarded.
+type ReviewRequest struct {
+	CustomerName string `json:"name"`
+	Rating       int    `json:"rating"`
+	Comment      string `json:"comment"`
+	Website      string `json:"website"`
+}
+
 // EventQuoteRequest handles custom-branded bottle inquiries for special events
 type EventQuoteRequest struct {
 	ContactName string `json:"contact_name" binding:"required"`

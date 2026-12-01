@@ -6,6 +6,46 @@ Keep it short. Link to the issue, PR or file when there is one.
 
 ---
 
+## 1 December 2026
+
+### Customer reviews on the website
+
+- The client asked for people to be able to comment on or review the site. The
+  Reviews section now keeps the three Google reviews and adds a form for a
+  name, a 1–5 star rating and a comment, plus a "Reviews from this website"
+  list.
+- New reviews are saved as **pending** and only appear publicly after staff
+  approve them. The admin page (`/admin.html`) is now "Orders and reviews" and
+  shows pending, approved and rejected reviews with Approve and Reject buttons.
+- Public submissions are limited to five per minute per IP, with a hidden
+  honeypot field and length limits. The public API returns approved reviews
+  only; the admin endpoints still require `ADMIN_TOKEN`.
+- The static GitHub Pages preview has no API, so it hides the form and shows a
+  WhatsApp fallback. The feature works on the Go server.
+- All new labels and messages have Swahili translations. Tests cover the
+  approval flow, validation, honeypot and admin authentication.
+- Follow-up from the PR #48 review: the admin review list is paginated with a
+  "Load more reviews" button and a status filter, so old reviews stay reachable.
+  Review read failures return an error instead of a partial list. The admin page
+  keeps orders visible when the reviews request fails, and protects moderation
+  results and newer sessions from delayed responses. Public review dates and
+  star labels follow the language switch. Cache versions are now `?v=20261201d`.
+
+See [`status.md`](status.md) section 41.
+
+### Header grouping and a moving gallery
+
+- The header links no longer float in the middle of the row: they now sit with
+  the language switch and "Order now" on the right. The menu collapses to the
+  hamburger below 1120px.
+- The gallery grid is now a slow right-to-left reel with a **Pause photos**
+  button. It pauses on hover, keyboard focus and when off-screen. The filters
+  and tap-to-enlarge view are unchanged.
+- Reduced-motion users get a manually scrollable strip with no movement and no
+  duplicate photos.
+
+See [`status.md`](status.md) section 42.
+
 ## 19 November 2026
 
 ### Domain purchased and paid

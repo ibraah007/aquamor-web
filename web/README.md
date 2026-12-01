@@ -12,11 +12,11 @@ The repository-level README explains the Go API and how the pieces fit together.
 | Online payment | Built but deferred for launch. When the server has Flutterwave configured later, a Pay online button collects the customer's name, phone, receipt email and area, saves the order and opens the hosted checkout; a return page confirms the result |
 | Refill planner | Customer enters how many people are at home and picks 5L, 10L or 20L; the site estimates weekly refills and cost, with a WhatsApp button |
 | Price card | A standalone A4 page ([price-card.html](price-card.html)) for the shop counter, with the confirmed refill and bottle prices, free-delivery line and WhatsApp number; use the Print button or the browser's print dialog |
-| Admin orders | A private page ([admin.html](admin.html)) that asks for `ADMIN_TOKEN`, then lists saved orders with customer details, line items, payment state and a CSV export; never linked from the public site and marked `noindex` |
+| Admin orders and reviews | A private page ([admin.html](admin.html)) that asks for `ADMIN_TOKEN`, then lists saved orders with customer details, line items, payment state and a CSV export, and lets staff approve or reject customer reviews; never linked from the public site and marked `noindex` |
 | How it works | Three steps (choose your water, order on WhatsApp, delivery or pickup) and a "Who we deliver to" strip for homes, offices, schools, restaurants, clinics and hotels |
 | Label designer | Customer picks a Wedding, Church, Graduation or Corporate preset, types an event name and message, picks a named colour, a rectangular, round or oval label and a bottle size, sees it on a bottle, and sends the request to WhatsApp |
 | Dispenser cleaning | Service section with before / cleaning / after photos and a WhatsApp booking button |
-| Gallery | 39 real photos and four short video clips, with filters (Bottles, Events, Refills, Team) and a tap-to-enlarge view; tiles brighten with a soft light sweep on hover or keyboard focus |
+| Gallery | 39 real photos in a slow right-to-left reel with a Pause button (hover, focus and off-screen also pause it), plus four short video clips, filters (Bottles, Events, Refills, Team) and a tap-to-enlarge view; reduced-motion shows a manually scrollable strip instead |
 | Scroll reveal | Section headings, cards and gallery photos rise and fade in as they enter the viewport, with a short stagger and an animated accent under each heading; respects reduced-motion |
 | Scroll progress | A slim aqua-to-coral line above the header fills as the page is read |
 | Benefit strip | Four colour-coded cards under the hero: purified water, refills from Ksh 50, custom labels and delivery |
@@ -27,7 +27,7 @@ The repository-level README explains the Go API and how the pieces fit together.
 | Open now | Live "Open now" / "Closed now" line using Nairobi time, refreshed every minute |
 | Paybill | Copy buttons for the Paybill and account numbers |
 | FAQ | Tap-to-open questions |
-| Reviews | Three verified Google reviews (lightly copy-edited) with the 4.9/5 rating from 24 reviews and a link to the full Google listing |
+| Reviews | Three verified Google reviews (lightly copy-edited) with the 4.9/5 rating from 24 reviews and a link to the full Google listing, plus an on-site review form. Website reviews are saved as pending and appear only after staff approve them; on the static preview the API is absent, so a WhatsApp fallback is shown instead |
 | Social links | Facebook (AQUAMOR NGARA) and TikTok buttons with their icons and a short follow label |
 | Search data | Title, description, social preview image and structured business data |
 

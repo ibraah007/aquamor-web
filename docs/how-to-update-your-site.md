@@ -73,7 +73,7 @@ You need two copies of the same photo: a JPG (fallback) and a WebP (smaller, use
    .p-myphoto{background-image:url("../assets/img/myphoto.jpg");background-image:-webkit-image-set(url("../assets/img/myphoto.webp") type("image/webp"),url("../assets/img/myphoto.jpg") type("image/jpeg"));background-image:image-set(url("../assets/img/myphoto.webp") type("image/webp"),url("../assets/img/myphoto.jpg") type("image/jpeg"))}
    ```
 
-4. **Add a tile** inside the gallery grid in `web/index.html`, next to the other `<button class="g">` tiles:
+4. **Add a tile** inside the gallery reel (`<div class="reelgroup">`) in `web/index.html`, next to the other `<button class="g">` tiles. Add it only once: the script makes a second copy for the automatic loop:
 
    ```html
    <button class="g" data-c="bottles" data-k="myphoto" aria-label="A short description of the photo">
@@ -95,7 +95,7 @@ You need two copies of the same photo: a JPG (fallback) and a WebP (smaller, use
 
 6. **Update the photo count** in `docs/status.md` (the "Our work (gallery)" line) and in `web/README.md` if the number is written there.
 
-7. Preview the gallery, test the filter buttons and tap the photo to check the enlarged view.
+7. Preview the gallery. The photos move slowly from right to left and pause when you hover, focus or press **Pause photos**. Test the filter buttons and tap the photo to check the enlarged view. In reduced-motion mode the reel does not move and can be scrolled sideways by hand.
 
 Permission to show people in a photo must be confirmed by the client before it goes on the site.
 
@@ -168,6 +168,8 @@ Fill this in at handover and keep it with the client:
 **Security note:** the admin token for the orders list is a password. Never put it in `web/`, in a screenshot, or in a shared chat. The orders endpoint must only be used over HTTPS.
 
 To see or export orders, open `https://<domain>/admin.html` and enter the admin token. The page is not linked from the public site, and the token stays in that browser tab until you close it or press Sign out. Use **Export CSV** to download the orders that match the current search and filters. The page shows customer names, phone numbers and email addresses, so do not open it on a shared or public computer.
+
+The same page has a **Reviews** panel below the orders. New reviews arrive as **Pending** and are not visible on the public site. Read each one and press **Approve** to publish it under "Reviews from this website", or **Reject** to hide it. Approved reviews can be rejected later, and rejected reviews can be approved again. The panel shows the name, rating, comment and date exactly as submitted. It loads 100 reviews at a time; press **Load more reviews** at the bottom to see older ones.
 
 ---
 
