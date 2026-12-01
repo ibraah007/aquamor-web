@@ -27,6 +27,19 @@ Keep it short. Link to the issue, PR or file when there is one.
 
 See [`status.md`](status.md) section 39.
 
+### Header grouping and a moving gallery
+
+- The header links no longer float in the middle of the row: they now sit with
+  the language switch and "Order now" on the right. The menu collapses to the
+  hamburger below 1120px.
+- The gallery grid is now a slow right-to-left reel with a **Pause photos**
+  button. It pauses on hover, keyboard focus and when off-screen. The filters
+  and tap-to-enlarge view are unchanged.
+- Reduced-motion users get a manually scrollable strip with no movement and no
+  duplicate photos.
+
+See [`status.md`](status.md) section 40.
+
 ## 18 November 2026
 
 ### Content corrections: hours, prices wording, photos and label designer

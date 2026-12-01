@@ -337,6 +337,8 @@
   "Sending your review…": "Inatuma maoni yako…",
   "Thank you! Your review will appear after we check it.": "Asante! Maoni yako yataonekana baada ya sisi kuyakagua.",
   "Could not send your review. Please try again.": "Imeshindwa kutuma maoni yako. Tafadhali jaribu tena.",
+  "Pause photos": "Simamisha picha",
+  "Play photos": "Endeleza picha",
   "Follow us": "Tufuate"
 };
   var PH = {

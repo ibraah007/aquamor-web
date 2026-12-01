@@ -63,7 +63,7 @@ A mobile-first, one-page website for Aquamor, a purified drinking water business
 - [x] **Printable price card:** a standalone A4 page for the shop counter with the confirmed refill and new-bottle prices, bottled-water quotation, customisation and cleaning charges, delivery areas, tagline and WhatsApp number (linked from the docs; not part of the one-page site)
 - [x] **How it works and who/where we deliver to:** three steps (choose your water, order on WhatsApp, delivery or pickup), the business types served and the delivery areas; free delivery depends on distance and quantity
 - [x] **Dispenser cleaning and sanitizing:** four service points, before / cleaning / after photos, the Ksh 500–1,000 price range, book on WhatsApp
-- [x] **Our work (gallery):** 39 real photos, four short video clips, filter buttons (Bottles, Events, Refills, Team), tap to enlarge
+- [x] **Our work (gallery):** 39 real photos in a slow right-to-left reel with a Pause button, four short video clips, filter buttons (Bottles, Events, Refills, Team), tap to enlarge
 - [x] **Colour and motion:** 5-second fading photos behind seven sections, tinted planner/gallery/about/FAQ, colourful step and card accents, hover feedback and a scroll-progress line
 - [x] **Water purification process:** the client's eight steps, without individual micron sizes
 - [x] **About:** company story, official tagline, pumps and dispensers, with a team photo
@@ -752,3 +752,23 @@ existing Google reviews stay; visitors can now also leave a review on the site.
   headless Chromium pass confirmed the approved review card, the pending review
   in the admin list, the Approve/Reject buttons, the Swahili labels and the
   desktop/mobile layouts. Cache versions are now `?v=20261201a`.
+
+## 40. Header grouping and a moving gallery (1 December 2026)
+
+The client found the navigation links too spread out and asked for the gallery
+photos to move from right to left.
+
+- **Header:** the links, language switch and "Order now" button now sit
+  together on the right; the brand stays on the left. The links no longer float
+  in the middle of a wide empty row. Below 1120px the hamburger menu is used,
+  which gives the links more room on small laptops and tablets.
+- **Gallery:** the static grid is now one horizontal reel that moves slowly
+  from right to left. Tiles pause on hover, keyboard focus, when the section is
+  off-screen, and with the new **Pause photos** / **Play photos** button. The
+  five filters and the tap-to-enlarge view still work.
+- **Reduced motion:** no automatic movement and no duplicate tiles; the photos
+  are a manually scrollable strip instead. The Pause button stays hidden.
+- **Checks:** headless Chromium confirmed no horizontal page overflow at 500,
+  1121, 1280 and 1600px, the grouped navigation, the moving reel, pause and
+  filter behaviour, the lightbox, and the reduced-motion fallback. Cache
+  versions are now `?v=20261201c`.

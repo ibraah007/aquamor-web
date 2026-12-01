@@ -16,7 +16,7 @@ The repository-level README explains the Go API and how the pieces fit together.
 | How it works | Three steps (choose your water, order on WhatsApp, delivery or pickup) and a "Who we deliver to" strip for homes, offices, schools, restaurants, clinics and hotels |
 | Label designer | Customer picks a Wedding, Church, Graduation or Corporate preset, types an event name and message, picks a named colour, a rectangular, round or oval label and a bottle size, sees it on a bottle, and sends the request to WhatsApp |
 | Dispenser cleaning | Service section with before / cleaning / after photos and a WhatsApp booking button |
-| Gallery | 39 real photos and four short video clips, with filters (Bottles, Events, Refills, Team) and a tap-to-enlarge view; tiles brighten with a soft light sweep on hover or keyboard focus |
+| Gallery | 39 real photos in a slow right-to-left reel with a Pause button (hover, focus and off-screen also pause it), plus four short video clips, filters (Bottles, Events, Refills, Team) and a tap-to-enlarge view; reduced-motion shows a manually scrollable strip instead |
 | Scroll reveal | Section headings, cards and gallery photos rise and fade in as they enter the viewport, with a short stagger and an animated accent under each heading; respects reduced-motion |
 | Scroll progress | A slim aqua-to-coral line above the header fills as the page is read |
 | Benefit strip | Four colour-coded cards under the hero: purified water, refills from Ksh 50, custom labels and delivery |

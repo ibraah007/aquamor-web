@@ -66,7 +66,7 @@ aquamor-web/
 │   ├── js/
 │   │   ├── order.js        # order builder + label designer
 │   │   ├── planner.js      # weekly refill planner
-│   │   ├── gallery.js      # fading banners, filters, lightbox
+│   │   ├── gallery.js      # fading banners, moving photo reel, filters, lightbox
 │   │   ├── site.js         # mobile navigation
 │   │   ├── payment.js      # confirms the checkout result on payment.html
 │   │   ├── admin.js        # admin orders page: token login, list, filters, CSV
@@ -179,6 +179,7 @@ The original snapshot was a standalone marketing page. It is now the `web/` fron
 - **Order capture and admin view:** the order builder now saves each order to `POST /api/v1/orders` before handing off to WhatsApp (and only remembers a save after a successful response). The private `/admin.html` page lists saved orders with line items and payment state, supports search and filters, and exports CSV.
 - **Customer reviews:** visitors can leave a name, a 1–5 star rating and a comment in the Reviews section. Reviews are saved as pending and appear publicly only after staff approve them on `/admin.html`. The static preview has no API, so it shows a WhatsApp fallback instead of the form.
 - **Interaction and reviews:** each photo section changes its background automatically every 5 seconds, with a brighten-in fade and a hover brightness lift; gallery tiles get a light sweep on hover. The hidden testimonial placeholder is now a three-card Google review section with the public rating, and the contact section has a Facebook/TikTok follow card.
+- **Header and gallery:** the navigation links are grouped next to the language switch and "Order now" instead of being spread across the middle of the header. The gallery is now a slow right-to-left reel with a Pause button, and it pauses on hover, focus, off-screen and reduced-motion.
 
 ## Before going live
 

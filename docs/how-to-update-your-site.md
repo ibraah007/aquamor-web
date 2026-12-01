@@ -73,7 +73,7 @@ You need two copies of the same photo: a JPG (fallback) and a WebP (smaller, use
    .p-myphoto{background-image:url("../assets/img/myphoto.jpg");background-image:-webkit-image-set(url("../assets/img/myphoto.webp") type("image/webp"),url("../assets/img/myphoto.jpg") type("image/jpeg"));background-image:image-set(url("../assets/img/myphoto.webp") type("image/webp"),url("../assets/img/myphoto.jpg") type("image/jpeg"))}
    ```
 
-4. **Add a tile** inside the gallery grid in `web/index.html`, next to the other `<button class="g">` tiles:
+4. **Add a tile** inside the gallery reel (`<div class="reelgroup">`) in `web/index.html`, next to the other `<button class="g">` tiles. Add it only once: the script makes a second copy for the automatic loop:
 
    ```html
    <button class="g" data-c="bottles" data-k="myphoto" aria-label="A short description of the photo">
@@ -95,7 +95,7 @@ You need two copies of the same photo: a JPG (fallback) and a WebP (smaller, use
 
 6. **Update the photo count** in `docs/status.md` (the "Our work (gallery)" line) and in `web/README.md` if the number is written there.
 
-7. Preview the gallery, test the filter buttons and tap the photo to check the enlarged view.
+7. Preview the gallery. The photos move slowly from right to left and pause when you hover, focus or press **Pause photos**. Test the filter buttons and tap the photo to check the enlarged view. In reduced-motion mode the reel does not move and can be scrolled sideways by hand.
 
 Permission to show people in a photo must be confirmed by the client before it goes on the site.
 

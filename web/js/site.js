@@ -46,7 +46,6 @@
     "#how .who",
     "#design .dgrid > *",
     "#cleaning .cgrid > *",
-    "#gallery .grid > .g",
     "#gallery .clips > .clip",
     "#process .steps > li",
     "#about .aboutgrid > *",
