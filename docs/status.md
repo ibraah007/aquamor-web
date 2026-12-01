@@ -802,8 +802,10 @@ photos to move from right to left.
 
 - **Header:** the links, language switch and "Order now" button now sit
   together on the right; the brand stays on the left. The links no longer float
-  in the middle of a wide empty row. Below 1120px the hamburger menu is used,
-  which gives the links more room on small laptops and tablets.
+  in the middle of a wide empty row. The gaps between the links and controls
+  were widened again on 1 December so the grouped links have visible breathing
+  room. Below 1200px the hamburger menu is used, which gives the links more room
+  on small laptops and tablets.
 - **Gallery:** the static grid is now one horizontal reel that moves slowly
   from right to left. Tiles pause on hover, keyboard focus, when the section is
   off-screen, and with the new **Pause photos** / **Play photos** button. The
@@ -811,6 +813,6 @@ photos to move from right to left.
 - **Reduced motion:** no automatic movement and no duplicate tiles; the photos
   are a manually scrollable strip instead. The Pause button stays hidden.
 - **Checks:** headless Chromium confirmed no horizontal page overflow at 500,
-  1121, 1280 and 1600px, the grouped navigation, the moving reel, pause and
+  1200, 1280 and 1600px, the grouped navigation, the moving reel, pause and
   filter behaviour, the lightbox, and the reduced-motion fallback. Cache
-  versions are now `?v=20261201d`.
+  versions are now `?v=20261201e`.

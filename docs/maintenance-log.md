@@ -37,7 +37,9 @@ See [`status.md`](status.md) section 41.
 
 - The header links no longer float in the middle of the row: they now sit with
   the language switch and "Order now" on the right. The menu collapses to the
-  hamburger below 1120px.
+  hamburger below 1200px.
+- The gaps between the grouped links were widened so they no longer touch, and
+  the header container was widened slightly to keep the row on one line.
 - The gallery grid is now a slow right-to-left reel with a **Pause photos**
   button. It pauses on hover, keyboard focus and when off-screen. The filters
   and tap-to-enlarge view are unchanged.
