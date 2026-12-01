@@ -17,7 +17,16 @@
       websiteInput=document.getElementById("reviewWebsite");
   if(!list||!composer||!form)return;
 
-  var monthFmt=new Intl.DateTimeFormat("en-GB",{month:"long",year:"numeric",timeZone:"Africa/Nairobi"});
+  var loadedReviews=[];
+
+  function lang(){return window.LANG==="sw"?"sw":"en"}
+  function translate(key){
+    var sw=window.__sw;
+    return lang()==="sw"&&sw&&sw[key]?sw[key]:key;
+  }
+  function monthFmt(){
+    return new Intl.DateTimeFormat(lang()==="sw"?"sw-KE":"en-GB",{month:"long",year:"numeric",timeZone:"Africa/Nairobi"});
+  }
 
   function setStatus(text,isError){
     if(!statusEl)return;
@@ -39,7 +48,7 @@
     stars.className="revstars";
     stars.textContent=starText(review.rating);
     stars.setAttribute("role","img");
-    stars.setAttribute("aria-label",review.rating+" out of 5 stars");
+    stars.setAttribute("aria-label",translate(review.rating+" out of 5 stars"));
     card.appendChild(stars);
 
     var quote=document.createElement("p");
@@ -55,7 +64,7 @@
     if(review.created_at&&!isNaN(date.getTime())){
       var time=document.createElement("time");
       time.dateTime=review.created_at;
-      time.textContent=monthFmt.format(date);
+      time.textContent=monthFmt().format(date);
       footer.appendChild(document.createTextNode(" \u00b7 "));
       footer.appendChild(time);
     }
@@ -70,6 +79,13 @@
     if(offline)offline.hidden=false;
   }
 
+  function renderReviews(){
+    list.textContent="";
+    loadedReviews.forEach(function(review){list.appendChild(reviewCard(review))});
+    list.hidden=!loadedReviews.length;
+    empty.hidden=!!loadedReviews.length;
+  }
+
   function loadReviews(){
     fetch("/api/v1/reviews",{headers:{Accept:"application/json"},credentials:"same-origin"})
       .then(function(response){
@@ -78,10 +94,8 @@
       })
       .then(function(reviews){
         if(!Array.isArray(reviews))throw new Error("reviews unavailable");
-        list.textContent="";
-        reviews.forEach(function(review){list.appendChild(reviewCard(review))});
-        list.hidden=!reviews.length;
-        empty.hidden=!!reviews.length;
+        loadedReviews=reviews;
+        renderReviews();
         if(offline)offline.hidden=true;
         composer.hidden=false;
       })
@@ -138,6 +152,12 @@
   form.addEventListener("submit",function(event){
     event.preventDefault();
     sendReview();
+  });
+
+  // Re-render the existing cards so dates and the star labels follow the
+  // language switch without another network request.
+  document.addEventListener("aquamor:lang",function(){
+    if(loadedReviews.length)renderReviews();
   });
 
   loadReviews();

@@ -113,7 +113,7 @@ aquamor-web/
 | GET | `/api/v1/orders/all` | List orders; requires `Authorization: Bearer <ADMIN_TOKEN>` |
 | GET | `/api/v1/reviews` | Approved customer reviews (public) |
 | POST | `/api/v1/reviews` | Submit a review; saved as pending, rate limited per IP |
-| GET | `/api/v1/reviews/all` | List all reviews, pending first; requires the admin token |
+| GET | `/api/v1/reviews/all` | List reviews, pending first; supports `limit`, `offset` and `status`; requires the admin token |
 | PATCH | `/api/v1/reviews/{id}` | Approve or reject a review; requires the admin token |
 
 ### Create an order

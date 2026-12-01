@@ -9,9 +9,11 @@
       orderFilter=$("orderFilter"),payFilter=$("payFilter"),refreshBtn=$("refresh"),
       exportBtn=$("export"),logoutBtn=$("logout"),clearBtn=$("clearFilters"),shownEl=$("shownCount"),
       reviewStatsEl=$("reviewStats"),reviewListEl=$("reviewList"),reviewsUpdatedEl=$("reviewsUpdated"),
-      reviewAdminStatus=$("reviewAdminStatus");
+      reviewsMoreBtn=$("reviewsMore"),reviewAdminStatus=$("reviewAdminStatus");
 
-  var state={token:"",orders:[],reviews:[],products:{},loadedAt:null,busy:false,reviewBusy:false};
+  var REVIEW_PAGE=100;
+  var state={token:"",orders:[],reviews:[],reviewHasMore:false,reviewOffset:0,
+    reviewVersion:0,reviewLoadingMore:false,products:{},loadedAt:null,busy:false,reviewBusy:false};
   var dateFmt=new Intl.DateTimeFormat("en-GB",{day:"2-digit",month:"short",year:"numeric",timeZone:"Africa/Nairobi"});
   var timeFmt=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Africa/Nairobi"});
   var optionNames={swap:"Refill / swap",new_purchase:"New bottle",not_applicable:"Standard"};
@@ -44,6 +46,18 @@
     if(isError)node.classList.add("error");
     else node.classList.remove("error");
   }
+  // Settle both requests independently, so one failure cannot discard the
+  // result of the other.
+  function settle(promise){
+    return promise.then(function(value){return {ok:true,value:value}},function(error){return {ok:false,error:error}});
+  }
+  function expireSession(){
+    forgetToken();
+    ordersView.hidden=true;
+    loginPanel.hidden=false;
+    setStatus(loginStatus,"Your session expired. Enter the admin token again.",true);
+    tokenInput.focus();
+  }
   function productName(item){
     var product=state.products[item.product_id];
     return product?product.name:"Product #"+item.product_id;
@@ -74,8 +88,9 @@
     });
   }
 
-  function fetchReviews(token){
-    return fetch("/api/v1/reviews/all",{
+  function fetchReviews(token,offset){
+    var query="?limit="+REVIEW_PAGE+(offset?"&offset="+offset:"");
+    return fetch("/api/v1/reviews/all"+query,{
       method:"GET",
       headers:{Accept:"application/json",Authorization:"Bearer "+token},
       credentials:"same-origin",
@@ -112,13 +127,41 @@
 
   function unlock(token){
     state.token=token;
+    var sessionToken=token;
     loginBtn.disabled=true;
     return loadProducts().then(function(){
-      return Promise.all([fetchOrders(token),fetchReviews(token)]);
+      return Promise.all([settle(fetchOrders(token)),settle(fetchReviews(token,0))]);
     }).then(function(results){
-      state.orders=results[0];
-      state.reviews=results[1];
+      if(state.token!==sessionToken)return false;
+      var orders=results[0],reviews=results[1];
+      if(!orders.ok){
+        var orderError=orders.error;
+        if(orderError&&orderError.status===401){
+          forgetToken();
+          setStatus(loginStatus,"That token was not accepted. Check ADMIN_TOKEN and try again.",true);
+          tokenInput.focus();
+        }else{
+          setStatus(loginStatus,orderError&&orderError.message?orderError.message:"Could not load orders. Check your connection.",true);
+        }
+        return false;
+      }
+      if(!reviews.ok&&reviews.error&&reviews.error.status===401){
+        forgetToken();
+        setStatus(loginStatus,"That token was not accepted. Check ADMIN_TOKEN and try again.",true);
+        tokenInput.focus();
+        return false;
+      }
+
+      state.orders=orders.value;
       state.loadedAt=new Date();
+      state.reviews=reviews.ok?reviews.value:[];
+      state.reviewOffset=state.reviews.length;
+      state.reviewHasMore=reviews.ok&&reviews.value.length>=REVIEW_PAGE;
+      if(!reviews.ok){
+        setStatus(reviewAdminStatus,reviews.error&&reviews.error.message?reviews.error.message:"Could not load reviews.",true);
+      }else{
+        setStatus(reviewAdminStatus,"",false);
+      }
       try{sessionStorage.setItem(TOKEN_KEY,token)}catch(e){}
       setStatus(loginStatus,"",false);
       loginPanel.hidden=true;
@@ -128,13 +171,8 @@
       renderReviews();
       return true;
     }).catch(function(error){
-      if(error&&error.status===401){
-        forgetToken();
-        setStatus(loginStatus,"That token was not accepted. Check ADMIN_TOKEN and try again.",true);
-        tokenInput.focus();
-      }else{
-        setStatus(loginStatus,error&&error.message?error.message:"Could not load orders. Check your connection.",true);
-      }
+      if(state.token!==sessionToken)return false;
+      setStatus(loginStatus,error&&error.message?error.message:"Could not load orders. Check your connection.",true);
       return false;
     }).then(function(ok){
       loginBtn.disabled=false;
@@ -146,6 +184,11 @@
     try{sessionStorage.removeItem(TOKEN_KEY)}catch(e){}
     state.token="";
     state.orders=[];
+    state.reviews=[];
+    state.reviewOffset=0;
+    state.reviewHasMore=false;
+    state.reviewLoadingMore=false;
+    state.reviewVersion++;
     state.loadedAt=null;
   }
 
@@ -153,23 +196,43 @@
     if(state.busy||!state.token)return;
     state.busy=true;
     refreshBtn.disabled=true;
+    var sessionToken=state.token;
+    var reviewVersion=state.reviewVersion;
     setStatus(adminStatus,"Refreshing orders and reviews…",false);
-    Promise.all([fetchOrders(state.token),fetchReviews(state.token)]).then(function(results){
-      state.orders=results[0];
-      state.reviews=results[1];
-      state.loadedAt=new Date();
-      render();
-      renderReviews();
-      setStatus(adminStatus,"Orders and reviews updated.",false);
-    }).catch(function(error){
-      if(error&&error.status===401){
-        forgetToken();
-        ordersView.hidden=true;
-        loginPanel.hidden=false;
-        setStatus(loginStatus,"Your session expired. Enter the admin token again.",true);
-        tokenInput.focus();
+    Promise.all([settle(fetchOrders(sessionToken)),settle(fetchReviews(sessionToken,0))]).then(function(results){
+      if(state.token!==sessionToken)return;
+      var orders=results[0],reviews=results[1];
+      if(orders.ok){
+        state.orders=orders.value;
+        state.loadedAt=new Date();
+        render();
+        setStatus(adminStatus,"Orders updated.",false);
+      }else if(orders.error&&orders.error.status===401){
+        expireSession();
+        return;
       }else{
-        setStatus(adminStatus,error&&error.message?error.message:"Could not refresh orders and reviews. Check your connection.",true);
+        setStatus(adminStatus,orders.error&&orders.error.message?orders.error.message:"Could not refresh orders. Check your connection.",true);
+      }
+
+      if(reviews.ok){
+        // A moderation action may have completed while this refresh waited for
+        // the orders response. Keep that newer result instead of restoring the
+        // older pending copy.
+        if(state.reviewVersion===reviewVersion){
+          state.reviews=reviews.value;
+          state.reviewOffset=state.reviews.length;
+          state.reviewHasMore=reviews.value.length>=REVIEW_PAGE;
+          renderReviews();
+        }
+      }else if(reviews.error&&reviews.error.status===401){
+        expireSession();
+        return;
+      }else{
+        setStatus(reviewAdminStatus,reviews.error&&reviews.error.message?reviews.error.message:"Could not refresh reviews.",true);
+      }
+
+      if(orders.ok&&reviews.ok){
+        setStatus(adminStatus,"Orders and reviews updated.",false);
       }
     }).then(function(){
       state.busy=false;
@@ -392,15 +455,17 @@
       reviewListEl.appendChild(fragment);
     }
     reviewsUpdatedEl.textContent=state.loadedAt?"Showing "+state.reviews.length+" review(s).":"Not loaded yet.";
+    if(reviewsMoreBtn)reviewsMoreBtn.hidden=!state.reviewHasMore;
   }
 
   function updateReview(id,status){
     if(state.reviewBusy||!state.token)return;
     state.reviewBusy=true;
+    var sessionToken=state.token;
     setStatus(reviewAdminStatus,"Saving review…",false);
     fetch("/api/v1/reviews/"+encodeURIComponent(id),{
       method:"PATCH",
-      headers:{Accept:"application/json","Content-Type":"application/json",Authorization:"Bearer "+state.token},
+      headers:{Accept:"application/json","Content-Type":"application/json",Authorization:"Bearer "+sessionToken},
       credentials:"same-origin",
       body:JSON.stringify({status:status})
     }).then(function(response){
@@ -416,6 +481,8 @@
         return data;
       });
     }).then(function(updated){
+      if(state.token!==sessionToken)return;
+      state.reviewVersion++;
       state.reviews=state.reviews.map(function(review){
         return review.id===updated.id?updated:review;
       });
@@ -423,16 +490,48 @@
       setStatus(reviewAdminStatus,"Review "+updated.status+".",false);
     }).catch(function(error){
       if(error&&error.status===401){
-        forgetToken();
-        ordersView.hidden=true;
-        loginPanel.hidden=false;
-        setStatus(loginStatus,"Your session expired. Enter the admin token again.",true);
-        tokenInput.focus();
-      }else{
+        // Only the session that made this request may be cleared. A delayed
+        // 401 must not sign out a newer token.
+        if(state.token===sessionToken)expireSession();
+      }else if(state.token===sessionToken){
         setStatus(reviewAdminStatus,error&&error.message?error.message:"Could not update the review.",true);
       }
     }).then(function(){
       state.reviewBusy=false;
+    });
+  }
+
+  function loadMoreReviews(){
+    if(state.reviewLoadingMore||!state.reviewHasMore||!state.token)return;
+    state.reviewLoadingMore=true;
+    var sessionToken=state.token;
+    var reviewVersion=state.reviewVersion;
+    if(reviewsMoreBtn)reviewsMoreBtn.disabled=true;
+    setStatus(reviewAdminStatus,"Loading more reviews…",false);
+    fetchReviews(sessionToken,state.reviewOffset).then(function(list){
+      if(state.token!==sessionToken||state.reviewVersion!==reviewVersion)return;
+      var seen={};
+      state.reviews.forEach(function(review){seen[review.id]=true});
+      list.forEach(function(review){
+        if(!seen[review.id]){
+          state.reviews.push(review);
+          seen[review.id]=true;
+        }
+      });
+      state.reviewOffset+=list.length;
+      state.reviewHasMore=list.length>=REVIEW_PAGE;
+      renderReviews();
+      setStatus(reviewAdminStatus,"",false);
+    }).catch(function(error){
+      if(state.token!==sessionToken)return;
+      if(error&&error.status===401){
+        expireSession();
+        return;
+      }
+      setStatus(reviewAdminStatus,error&&error.message?error.message:"Could not load more reviews.",true);
+    }).then(function(){
+      state.reviewLoadingMore=false;
+      if(reviewsMoreBtn)reviewsMoreBtn.disabled=false;
     });
   }
 
@@ -506,6 +605,7 @@
     reviewListEl.textContent="";
     reviewStatsEl.textContent="";
     reviewsUpdatedEl.textContent="Not loaded yet.";
+    if(reviewsMoreBtn)reviewsMoreBtn.hidden=true;
     setStatus(adminStatus,"",false);
     setStatus(reviewAdminStatus,"",false);
     setStatus(loginStatus,"Signed out of this tab.",false);
@@ -525,6 +625,7 @@
   });
 
   refreshBtn.addEventListener("click",refresh);
+  if(reviewsMoreBtn)reviewsMoreBtn.addEventListener("click",loadMoreReviews);
   exportBtn.addEventListener("click",exportCsv);
   logoutBtn.addEventListener("click",signOut);
   clearBtn.addEventListener("click",function(){

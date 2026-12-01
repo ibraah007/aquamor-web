@@ -179,6 +179,69 @@ func TestCreateReviewHoneypot(t *testing.T) {
 	}
 }
 
+func listAdminReviewsQuery(t *testing.T, token, query string) *httptest.ResponseRecorder {
+	t.Helper()
+	request := httptest.NewRequest(http.MethodGet, "/api/v1/reviews/all"+query, nil)
+	request.Header.Set("Authorization", "Bearer "+token)
+	recorder := httptest.NewRecorder()
+	GetAllReviews(recorder, request)
+	return recorder
+}
+
+func TestAdminReviewPaginationAndFilter(t *testing.T) {
+	t.Setenv("ADMIN_TOKEN", "correct-token")
+
+	ids := make([]int, 0, 3)
+	for i := 0; i < 3; i++ {
+		review := createdReview(t, postReview(t, validReview()))
+		response := setReviewStatus(t, "correct-token", review.ID, "approved")
+		if response.Code != http.StatusOK {
+			t.Fatalf("approve review %d: status = %d; body: %s", review.ID, response.Code, response.Body.String())
+		}
+		ids = append(ids, review.ID)
+	}
+
+	page := func(query string) []models.Review {
+		t.Helper()
+		recorder := listAdminReviewsQuery(t, "correct-token", query)
+		if recorder.Code != http.StatusOK {
+			t.Fatalf("query %q: status = %d; body: %s", query, recorder.Code, recorder.Body.String())
+		}
+		var reviews []models.Review
+		if err := json.Unmarshal(recorder.Body.Bytes(), &reviews); err != nil {
+			t.Fatalf("decode %q: %v", query, err)
+		}
+		return reviews
+	}
+
+	firstPage := page("?status=approved&limit=2&offset=0")
+	secondPage := page("?status=approved&limit=2&offset=2")
+	if len(firstPage) != 2 || len(secondPage) != 1 {
+		t.Fatalf("paged sizes = %d and %d, want 2 and 1", len(firstPage), len(secondPage))
+	}
+	seen := map[int]bool{}
+	for _, review := range append(firstPage, secondPage...) {
+		if seen[review.ID] {
+			t.Fatalf("review %d appeared on both pages", review.ID)
+		}
+		seen[review.ID] = true
+		if review.Status != "approved" {
+			t.Fatalf("review %d status = %q, want approved", review.ID, review.Status)
+		}
+	}
+	for _, id := range ids {
+		if !seen[id] {
+			t.Fatalf("review %d was not reachable through pagination", id)
+		}
+	}
+
+	for _, query := range []string{"?limit=0", "?limit=501", "?offset=-1", "?status=spam"} {
+		if recorder := listAdminReviewsQuery(t, "correct-token", query); recorder.Code != http.StatusBadRequest {
+			t.Errorf("query %q: status = %d, want 400", query, recorder.Code)
+		}
+	}
+}
+
 func TestReviewAdminAuthentication(t *testing.T) {
 	t.Run("token not configured", func(t *testing.T) {
 		t.Setenv("ADMIN_TOKEN", "")

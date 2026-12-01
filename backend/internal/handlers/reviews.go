@@ -17,7 +17,11 @@ import (
 	"aquamor-backend/backend/internal/models"
 )
 
-const maxReviewBody = 16 << 10 // 16 KB
+const (
+	maxReviewBody      = 16 << 10 // 16 KB
+	defaultReviewLimit = 100
+	maxReviewLimit     = 500
+)
 
 // requireAdmin checks the ADMIN_TOKEN bearer header used by the private admin
 // page. It writes the error response itself and reports whether the request may
@@ -49,26 +53,12 @@ func GetReviews(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	rows, err := db.DB.Query(`SELECT id, customer_name, rating, comment, status, created_at FROM reviews WHERE status = 'approved' ORDER BY created_at DESC, id DESC LIMIT 50`)
+	reviews, err := listReviews(`SELECT id, customer_name, rating, comment, status, created_at FROM reviews WHERE status = 'approved' ORDER BY created_at DESC, id DESC LIMIT 50`)
 	if err != nil {
-		log.Printf("get reviews: query: %v", err)
+		log.Printf("get reviews: %v", err)
 		w.WriteHeader(http.StatusInternalServerError)
 		json.NewEncoder(w).Encode(map[string]string{"error": "Failed to fetch reviews"})
 		return
-	}
-	defer rows.Close()
-
-	reviews := make([]models.Review, 0)
-	for rows.Next() {
-		review, err := scanReview(rows)
-		if err != nil {
-			log.Printf("get reviews: scan: %v", err)
-			continue
-		}
-		reviews = append(reviews, review)
-	}
-	if err := rows.Err(); err != nil {
-		log.Printf("get reviews: rows: %v", err)
 	}
 
 	w.WriteHeader(http.StatusOK)
@@ -168,30 +158,62 @@ func GetAllReviews(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	rows, err := db.DB.Query(`SELECT id, customer_name, rating, comment, status, created_at FROM reviews ORDER BY CASE status WHEN 'pending' THEN 0 ELSE 1 END, created_at DESC, id DESC LIMIT 500`)
+	status := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("status")))
+	if status != "" && status != "pending" && status != "approved" && status != "rejected" {
+		w.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(w).Encode(map[string]string{"error": "Status must be pending, approved or rejected"})
+		return
+	}
+	limit, offset, err := reviewPageParams(r)
 	if err != nil {
-		log.Printf("get all reviews: query: %v", err)
+		w.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+		return
+	}
+
+	query := `SELECT id, customer_name, rating, comment, status, created_at FROM reviews`
+	args := make([]interface{}, 0, 3)
+	if status != "" {
+		query += ` WHERE status = ?`
+		args = append(args, status)
+	}
+	query += ` ORDER BY CASE status WHEN 'pending' THEN 0 ELSE 1 END, created_at DESC, id DESC LIMIT ? OFFSET ?`
+	args = append(args, limit, offset)
+
+	reviews, err := listReviews(query, args...)
+	if err != nil {
+		log.Printf("get all reviews: %v", err)
 		w.WriteHeader(http.StatusInternalServerError)
 		json.NewEncoder(w).Encode(map[string]string{"error": "Failed to fetch reviews"})
 		return
 	}
-	defer rows.Close()
 
-	reviews := make([]models.Review, 0)
-	for rows.Next() {
-		review, err := scanReview(rows)
-		if err != nil {
-			log.Printf("get all reviews: scan: %v", err)
-			continue
-		}
-		reviews = append(reviews, review)
-	}
-	if err := rows.Err(); err != nil {
-		log.Printf("get all reviews: rows: %v", err)
-	}
-
+	w.Header().Set("X-Review-Limit", strconv.Itoa(limit))
+	w.Header().Set("X-Review-Offset", strconv.Itoa(offset))
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(reviews)
+}
+
+// reviewPageParams reads the bounded limit and offset used by the admin review
+// list. The admin page fetches another page (offset) to reach older reviews.
+func reviewPageParams(r *http.Request) (int, int, error) {
+	limit := defaultReviewLimit
+	if raw := strings.TrimSpace(r.URL.Query().Get("limit")); raw != "" {
+		n, err := strconv.Atoi(raw)
+		if err != nil || n < 1 || n > maxReviewLimit {
+			return 0, 0, errors.New("limit must be between 1 and 500")
+		}
+		limit = n
+	}
+	offset := 0
+	if raw := strings.TrimSpace(r.URL.Query().Get("offset")); raw != "" {
+		n, err := strconv.Atoi(raw)
+		if err != nil || n < 0 {
+			return 0, 0, errors.New("offset must be zero or greater")
+		}
+		offset = n
+	}
+	return limit, offset, nil
 }
 
 // UpdateReviewStatus approves or rejects a review. The admin page sends
@@ -276,6 +298,30 @@ func UpdateReviewStatus(w http.ResponseWriter, r *http.Request) {
 
 type rowScanner interface {
 	Scan(dest ...interface{}) error
+}
+
+// listReviews runs a review query and returns every row. A scan or iteration
+// failure fails the whole request, so callers never return a partial list as if
+// it were complete.
+func listReviews(query string, args ...interface{}) ([]models.Review, error) {
+	rows, err := db.DB.Query(query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	reviews := make([]models.Review, 0)
+	for rows.Next() {
+		review, err := scanReview(rows)
+		if err != nil {
+			return nil, err
+		}
+		reviews = append(reviews, review)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return reviews, nil
 }
 
 func scanReview(row rowScanner) (models.Review, error) {
