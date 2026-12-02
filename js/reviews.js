@@ -1,14 +1,19 @@
-/* Customer reviews on the public site. Approved reviews are loaded from the Go
-   API and a new review is saved as pending for staff to check. When the API is
-   not available (for example the static GitHub Pages preview), the form is
-   hidden and a WhatsApp fallback is shown instead. */
+/* Customer reviews on the public site.
+
+   Two backends are supported:
+   - Supabase on the live GitHub Pages site. The project URL and anon key are
+     set in js/reviews-config.js. The anon key is public; row-level security in
+     the database only allows reading approved reviews and inserting a new one.
+   - The Go API on a self-hosted deployment. When the config is empty this
+     script uses /api/v1/reviews, which saves each review as pending for staff
+     to approve. */
 (function(){
   "use strict";
   var list=document.getElementById("visitorRevs"),
       composer=document.getElementById("reviewComposer"),
       form=document.getElementById("reviewForm"),
       empty=document.getElementById("visitorEmpty"),
-      offline=document.getElementById("reviewOffline"),
+      unavailable=document.getElementById("reviewUnavailable"),
       statusEl=document.getElementById("reviewStatus"),
       submitBtn=document.getElementById("reviewSubmit"),
       nameInput=document.getElementById("reviewName"),
@@ -16,6 +21,11 @@
       commentInput=document.getElementById("reviewComment"),
       websiteInput=document.getElementById("reviewWebsite");
   if(!list||!composer||!form)return;
+
+  var config=window.AQUAMOR_REVIEWS||{},
+      supabaseUrl=(config.supabaseUrl||"").replace(/\/+$/,""),
+      supabaseKey=config.supabaseAnonKey||"",
+      useSupabase=!!(supabaseUrl&&supabaseKey);
 
   var loadedReviews=[];
 
@@ -72,34 +82,95 @@
     return card;
   }
 
-  function showOffline(){
+  function showUnavailable(){
     composer.hidden=true;
     list.hidden=true;
     empty.hidden=true;
-    if(offline)offline.hidden=false;
+    if(unavailable)unavailable.hidden=false;
   }
 
   function renderReviews(){
+    var fragment=document.createDocumentFragment();
+    loadedReviews.forEach(function(review){fragment.appendChild(reviewCard(review))});
     list.textContent="";
-    loadedReviews.forEach(function(review){list.appendChild(reviewCard(review))});
+    list.appendChild(fragment);
     list.hidden=!loadedReviews.length;
     empty.hidden=!!loadedReviews.length;
   }
 
-  function loadReviews(){
-    fetch("/api/v1/reviews",{headers:{Accept:"application/json"},credentials:"same-origin"})
+  function fetchReviews(){
+    if(useSupabase){
+      var url=supabaseUrl+"/rest/v1/reviews?select=id,customer_name,rating,comment,created_at"+
+              "&status=eq.approved&order=created_at.desc&limit=50";
+      return fetch(url,{headers:{
+        "apikey":supabaseKey,
+        "Authorization":"Bearer "+supabaseKey,
+        "Accept":"application/json"
+      }}).then(function(response){
+        if(!response.ok)throw new Error("reviews unavailable");
+        return response.json();
+      });
+    }
+    return fetch("/api/v1/reviews",{headers:{Accept:"application/json"},credentials:"same-origin"})
       .then(function(response){
         if(!response.ok)throw new Error("reviews unavailable");
         return response.json();
-      })
-      .then(function(reviews){
-        if(!Array.isArray(reviews))throw new Error("reviews unavailable");
-        loadedReviews=reviews;
-        renderReviews();
-        if(offline)offline.hidden=true;
-        composer.hidden=false;
-      })
-      .catch(showOffline);
+      });
+  }
+
+  function loadReviews(){
+    return fetchReviews().then(function(reviews){
+      if(!Array.isArray(reviews))throw new Error("reviews unavailable");
+      loadedReviews=reviews;
+      renderReviews();
+      if(unavailable)unavailable.hidden=true;
+      composer.hidden=false;
+    }).catch(showUnavailable);
+  }
+
+  function reviewError(){
+    return "Could not send your review. Please try again.";
+  }
+
+  function successMessage(){
+    return useSupabase
+      ? "Thank you! Your review has been posted."
+      : "Thank you! Your review will appear after we check it.";
+  }
+
+  function postSupabaseReview(name,rating,comment){
+    return fetch(supabaseUrl+"/rest/v1/reviews",{
+      method:"POST",
+      headers:{
+        "apikey":supabaseKey,
+        "Authorization":"Bearer "+supabaseKey,
+        "Content-Type":"application/json",
+        "Accept":"application/json",
+        "Prefer":"return=minimal"
+      },
+      body:JSON.stringify({customer_name:name,rating:rating,comment:comment})
+    }).then(function(response){
+      if(!response.ok)throw new Error(reviewError());
+    });
+  }
+
+  function postGoReview(name,rating,comment){
+    return fetch("/api/v1/reviews",{
+      method:"POST",
+      headers:{"Content-Type":"application/json",Accept:"application/json"},
+      credentials:"same-origin",
+      body:JSON.stringify({name:name,rating:rating,comment:comment,website:websiteInput?websiteInput.value:""})
+    }).then(function(response){
+      return response.text().then(function(text){
+        var data=null;
+        try{data=JSON.parse(text)}catch(e){}
+        if(!response.ok){
+          var message=(data&&data.error)||reviewError();
+          throw new Error(message);
+        }
+        return data;
+      });
+    });
   }
 
   function sendReview(){
@@ -122,28 +193,26 @@
       return;
     }
 
+    // A real visitor leaves the hidden "website" field empty. A filled field is
+    // a bot; pretend the review was accepted so it does not try again.
+    if(websiteInput&&websiteInput.value.trim()){
+      form.reset();
+      setStatus(successMessage(),false);
+      return;
+    }
+
     submitBtn.disabled=true;
     setStatus("Sending your review\u2026",false);
-    fetch("/api/v1/reviews",{
-      method:"POST",
-      headers:{"Content-Type":"application/json",Accept:"application/json"},
-      credentials:"same-origin",
-      body:JSON.stringify({name:name,rating:rating,comment:comment,website:websiteInput?websiteInput.value:""})
-    }).then(function(response){
-      return response.text().then(function(text){
-        var data=null;
-        try{data=JSON.parse(text)}catch(e){}
-        if(!response.ok){
-          var message=(data&&data.error)||"Could not send your review. Please try again.";
-          throw new Error(message);
-        }
-        return data;
-      });
-    }).then(function(){
+    var request=useSupabase?postSupabaseReview(name,rating,comment):postGoReview(name,rating,comment);
+    request.then(function(){
       form.reset();
-      setStatus("Thank you! Your review will appear after we check it.",false);
+      setStatus(successMessage(),false);
+      // Reviews are published immediately on the Supabase-backed live site, so
+      // reload the list to show the new card. On the Go API the review stays
+      // pending until staff approve it.
+      if(useSupabase)loadReviews();
     }).catch(function(error){
-      setStatus(error&&error.message?error.message:"Could not send your review. Please try again.",true);
+      setStatus(error&&error.message?error.message:reviewError(),true);
     }).then(function(){
       submitBtn.disabled=false;
     });

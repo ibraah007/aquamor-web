@@ -27,7 +27,7 @@ The repository-level README explains the Go API and how the pieces fit together.
 | Open now | Live "Open now" / "Closed now" line using Nairobi time, refreshed every minute |
 | Paybill | Copy buttons for the Paybill and account numbers |
 | FAQ | Tap-to-open questions |
-| Reviews | Three verified Google reviews (lightly copy-edited) with the 4.9/5 rating from 24 reviews and a link to the full Google listing, plus an on-site review form. Website reviews are saved as pending and appear only after staff approve them; on the static preview the API is absent, so a WhatsApp fallback is shown instead |
+| Reviews | Three verified Google reviews (lightly copy-edited) with the 4.9/5 rating from 24 reviews and a link to the full Google listing, plus an on-site review form. On the live GitHub Pages site, website reviews are stored in Supabase and appear immediately; `js/reviews-config.js` holds the public project URL and anon key. On a self-hosted Go build they are saved as pending and approved on the admin page |
 | Social links | Facebook (AQUAMOR NGARA) and TikTok buttons with their icons and a short follow label |
 | Search data | Title, description, social preview image and structured business data |
 
@@ -50,13 +50,15 @@ web/
 │   ├── site.js         # Mobile navigation toggle
 │   ├── payment.js      # Confirms the payment on payment.html
 │   ├── admin.js        # Admin orders page: token login, list, filters, CSV
+│   ├── reviews-config.js # Public Supabase URL and anon key for website reviews
+│   ├── reviews.js      # Website review list and form (Supabase or the Go API)
 │   └── i18n.js         # Swahili switch, open/closed status, copy buttons, testimonials
 ├── assets/img/         # Photos (JPG + WebP, plus 480w/800w variants), og.jpg, favicons
 ├── assets/video/       # Short muted MP4 clips (event setup, event bottles, dispenser cleaning, delivery)
 └── README.md
 ```
 
-Scripts load with `defer`, in this order: `order.js`, `planner.js`, `gallery.js`, `site.js`, `i18n.js`. Keep that order, because `i18n.js` translates the rows that `order.js` creates and dispatches the language event that redraws the planner.
+Scripts load with `defer`, in this order: `order.js`, `planner.js`, `gallery.js`, `reviews-config.js`, `reviews.js`, `site.js`, `i18n.js`. Keep that order, because `i18n.js` translates the rows that `order.js` creates and dispatches the language event that redraws the planner, and `reviews-config.js` must run before `reviews.js`.
 
 ## How the logic works
 
@@ -65,6 +67,8 @@ Scripts load with `defer`, in this order: `order.js`, `planner.js`, `gallery.js`
 **Online payment (`js/order.js`, `js/payment.js`).** Deferred for this launch: no Flutterwave keys are required now, and the button stays hidden. It is hidden until `GET /api/v1/payments/config` reports that the server has Flutterwave keys. Only refills and the two 20L new-bottle options have fixed catalog prices, so other item types stay on WhatsApp. The dialog collects the customer's details, posts the order to `/api/v1/payments/checkout`, and redirects to the provider's secure page. When the provider returns to `payment.html`, `payment.js` calls `/api/v1/payments/verify` and shows paid, failed, pending or an error. The server prices the order again and checks the amount and currency; the browser cannot set the price.
 
 **Admin orders (`js/admin.js`).** `admin.html` asks for `ADMIN_TOKEN` and keeps it in `sessionStorage` for that tab only; it is never put in the URL, the page or `localStorage`. The script sends it as a bearer token to `GET /api/v1/orders/all`, then renders the orders with their line items, customer contact details and payment state. It loads the public product list to show product names, supports search and status filters, and exports the filtered rows to CSV. The page is not linked from the public site, is `noindex`, and is served with `X-Robots-Tag: noindex` and `no-store`. Without `ADMIN_TOKEN` the API returns 503; with a wrong token it returns 401 and the page asks again.
+
+**Website reviews (`js/reviews.js`).** When `js/reviews-config.js` contains a Supabase project URL and anon key, the section reads approved rows from the Supabase REST API and sends new reviews there. The anon key is public by design; row-level security in the database only allows reading `approved` reviews and inserting a new row, so a visitor cannot read pending reviews, edit one or delete one. The live site publishes reviews immediately. If the config is empty, the script uses the Go API at `/api/v1/reviews`, which saves reviews as `pending` for approval at `/admin.html`. The old WhatsApp review link is removed. The hidden `website` field is a honeypot: a filled field is treated as a bot and discarded.
 
 **Reorder (`js/order.js`).** When an order is sent, its quantities, delivery mode and area are saved in `localStorage` under `aquamor-last-order`. On the next visit a "Reorder my last order" button appears if that record exists; it restores the quantities, opens the tab of the first item, sets delivery or pickup and fills the area. Items that no longer exist are skipped, and a note says so. If nothing matches, the note says the items are unavailable. The WhatsApp handoff is still the final step.
 
