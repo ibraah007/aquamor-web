@@ -171,6 +171,8 @@ To see or export orders, open `https://<domain>/admin.html` and enter the admin 
 
 The same page has a **Reviews** panel below the orders. New reviews arrive as **Pending** and are not visible on the public site. Read each one and press **Approve** to publish it under "Reviews from this website", or **Reject** to hide it. Approved reviews can be rejected later, and rejected reviews can be approved again. The panel shows the name, rating, comment and date exactly as submitted. It loads 100 reviews at a time; press **Load more reviews** at the bottom to see older ones.
 
+**On the live GitHub Pages site**, reviews are stored in Supabase and appear immediately; the admin panel above only works on a self-hosted Go deployment. To remove spam or hide a review from the live site, open the Supabase dashboard → **Table Editor** → `reviews`, then set `status` to `rejected` or delete the row. The public page cannot edit or delete reviews because row-level security only allows reading approved rows and inserting a new one. The Supabase settings live in `web/js/reviews-config.js`; the database setup is in [`supabase-reviews.sql`](supabase-reviews.sql).
+
 ---
 
 ## 7. If something breaks

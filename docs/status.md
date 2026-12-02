@@ -1,6 +1,6 @@
 # Aquamor Purified Drinking Water: Website Project Status
 
-**Updated:** 1 December 2026
+**Updated:** 2 December 2026
 **Project start:** 10 November 2026
 **Target delivery:** about 10 December 2026 (one month)
 **Repository:** the site is in `web/`; the Go API is in `backend/` (see the root `README.md`)
@@ -776,9 +776,9 @@ existing Google reviews stay; visitors can now also leave a review on the site.
   a hidden honeypot field, and 2–60 character names and 5–600 character
   comments). `GET /api/v1/reviews/all` and `PATCH /api/v1/reviews/{id}` require
   `Authorization: Bearer <ADMIN_TOKEN>`.
-- **Static preview:** the GitHub Pages preview has no API, so the form is hidden
-  there and a WhatsApp fallback is shown instead. The production site uses the
-  Go server.
+- **Static preview:** the GitHub Pages site has no Go API, so website reviews
+  there are stored in Supabase (see section 43). The Go API path keeps the
+  pending/approval flow for a self-hosted deployment.
 - **Swahili:** every new label and every form message has a translation, and
   dynamically rendered review cards go through the existing dictionary.
 - **Checks:** `go test ./...`, `go vet ./...` and `node --check` pass. A
@@ -816,3 +816,36 @@ photos to move from right to left.
   1200, 1280 and 1600px, the grouped navigation, the moving reel, pause and
   filter behaviour, the lightbox, and the reduced-motion fallback. Cache
   versions are now `?v=20261201e`.
+
+## 43. Website reviews on the live static site (2 December 2026)
+
+The client wanted people to comment and rate on the website itself, not through
+WhatsApp, and the WhatsApp fallback had to go. The live deployment is static
+GitHub Pages, which cannot run the Go API, so the review backend moved to a
+Supabase project.
+
+- **Supabase project:** `aquamor-reviews`, project ref `cwjbafpllkjwdimwwhcm`,
+  region `eu-central-1`.
+- **Table:** `public.reviews` with `id`, `customer_name`, `rating`,
+  `comment`, `status` (default `approved`) and `created_at`.
+- **Row-level security:** enabled; the public `anon` key may read rows with
+  `status = 'approved'` and insert a new row, but only with `status = 'approved'`
+  and with the length/rating checks in place. It cannot read pending or rejected
+  rows and cannot update or delete.
+- **Wiring:** `web/js/reviews-config.js` holds the public project URL and anon
+  public key; `web/js/reviews.js` reads approved reviews from
+  `/rest/v1/reviews?status=eq.approved` and posts new reviews to
+  `/rest/v1/reviews` when those values are set, and falls back to the Go API at
+  `/api/v1/reviews` when they are empty. The CSP `connect-src` now allows
+  `https://*.supabase.co`.
+- **Behaviour:** reviews are published immediately; the success message says the
+  review was posted; the Swahili strings were added for the new note, the
+  unavailable message and the success text.
+- **Checks:** the REST read returned the approved row, the insert returned 201
+  and the row was readable afterwards, and a headless Chromium pass against the
+  real project confirmed the card renders and the composer is visible. Swahili
+  labels were checked through the language switch.
+
+**Housekeeping:** the row inserted during setup (`Setup Test`) must be deleted from
+the Supabase dashboard → Table Editor → `reviews` before launch, and the
+read-only management token that was pasted earlier should be revoked.

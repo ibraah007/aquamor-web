@@ -15,9 +15,9 @@ One-page website for **Aquamor Purified Drinking Water**, Musindi Road, Ngara, N
 - [`docs/client-call-script.md`](docs/client-call-script.md) — plain-language phone script: what to ask for at each step, the likely client questions and short answers.
 - [`docs/launch-checklist.md`](docs/launch-checklist.md) — what to check before and after the public launch.
 
-## Live static preview
+## Live static site
 
-A static copy of `web/` is published from the `gh-pages` branch at <https://ibraah007.github.io/aquamor-web/>. It is a preview only: the Go API, admin orders page and online payment pages are not available there. The production deployment remains the Go server behind Caddy, using the custom domain once it is registered.
+A static copy of `web/` is published from the `gh-pages` branch. It serves the live site at <https://aquamorwater.co.ke> and the preview at <https://ibraah007.github.io/aquamor-web/>. Orders still hand off to WhatsApp, and website reviews on this deployment are stored in Supabase (public project settings in `web/js/reviews-config.js`, database setup in [`docs/supabase-reviews.sql`](docs/supabase-reviews.sql)). The Go API, admin orders page and online payment pages only run when the site is self-hosted behind Caddy.
 
 ## Run it
 
@@ -148,7 +148,9 @@ Staff can also use the private orders page at `/admin.html`. It asks for `ADMIN_
 
 ### Moderate reviews
 
-A review submitted on the public site is saved as `pending` and is not shown to visitors. Approve it from the admin page, or with the API:
+On the live static site, website reviews are stored in Supabase and appear immediately. To hide one, open the Supabase dashboard → **Table Editor** → `reviews`, then set `status` to `rejected` or delete the row. The anon key in the page can only read approved reviews and insert a new one; it cannot edit or delete.
+
+A self-hosted Go deployment uses moderation instead: a submitted review is saved as `pending` and is not shown to visitors. Approve it from the admin page, or with the API:
 
 ```sh
 curl -X PATCH http://localhost:8080/api/v1/reviews/1 \
@@ -177,7 +179,7 @@ The original snapshot was a standalone marketing page. It is now the `web/` fron
 - **Status:** the open/closed line refreshes every minute, not only on page load.
 - **Go server:** now serves `web/`; the API uses server-side prices, a transaction, size/quantity validation, and a protected orders list. SQLite uses WAL and a busy timeout.
 - **Order capture and admin view:** the order builder now saves each order to `POST /api/v1/orders` before handing off to WhatsApp (and only remembers a save after a successful response). The private `/admin.html` page lists saved orders with line items and payment state, supports search and filters, and exports CSV.
-- **Customer reviews:** visitors can leave a name, a 1–5 star rating and a comment in the Reviews section. Reviews are saved as pending and appear publicly only after staff approve them on `/admin.html`. The static preview has no API, so it shows a WhatsApp fallback instead of the form.
+- **Customer reviews:** visitors can leave a name, a 1–5 star rating and a comment in the Reviews section. On the live GitHub Pages site reviews are stored in Supabase and appear immediately; `web/js/reviews-config.js` holds the public project URL and anon key, and row-level security only allows reading approved reviews and inserting a new one. On the self-hosted Go build they are saved as pending and approved on `/admin.html`. The WhatsApp fallback is gone.
 - **Interaction and reviews:** each photo section changes its background automatically every 5 seconds, with a brighten-in fade and a hover brightness lift; gallery tiles get a light sweep on hover. The hidden testimonial placeholder is now a three-card Google review section with the public rating, and the contact section has a Facebook/TikTok follow card.
 - **Header and gallery:** the navigation links are grouped next to the language switch and "Order now" instead of being spread across the middle of the header. The gallery is now a slow right-to-left reel with a Pause button, and it pauses on hover, focus, off-screen and reduced-motion.
 

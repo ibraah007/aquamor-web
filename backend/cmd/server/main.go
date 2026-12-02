@@ -32,7 +32,7 @@ const contentSecurityPolicy = "default-src 'self'; " +
 	"style-src 'self' 'unsafe-inline'; " +
 	"font-src 'self'; " +
 	"script-src 'self' 'unsafe-inline'; " +
-	"connect-src 'self'"
+	"connect-src 'self' https://*.supabase.co"
 
 func main() {
 	addr := envOr("ADDR", "127.0.0.1:8080")
